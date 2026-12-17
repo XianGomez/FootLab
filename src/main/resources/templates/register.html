@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- Declara el espacio de nombres de Thymeleaf para atributos th:* -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Codificación de caracteres para tildes y ñ -->
+    <meta charset="UTF-8">
+    <!-- Título de la pestaña del navegador -->
+    <title>Registro - FootLab</title>
+</head>
+<body>
+<!-- Encabezado principal -->
+<h2>Registro</h2>
+
+<!-- Muestra el párrafo solo si el controlador añadió el atributo "error" al Model -->
+<p th:if="${error}" th:text="${error}"></p>
+
+<!-- Formulario que envía POST a /register, enlaza con el objeto "usuario" e incluye token CSRF -->
+<form th:action="@{/register}" th:object="${usuario}" method="post">
+    <div>
+        <!-- Etiqueta para el campo username -->
+        <label>Usuario:</label>
+        <!-- Campo de texto vinculado a usuario.username; required exige rellenarlo en el navegador -->
+        <input type="text" th:field="*{username}" required />
+    </div>
+
+    <div>
+        <!-- Etiqueta para el campo password -->
+        <label>Contraseña:</label>
+        <!-- Campo oculto al escribir, vinculado a usuario.password -->
+        <input type="password" th:field="*{password}" required />
+    </div>
+
+    <div>
+        <!-- Etiqueta para seleccionar el rol -->
+        <label>Rol:</label>
+        <!-- Selector desplegable vinculado a usuario.rol -->
+        <select th:field="*{rol}">
+            <!-- Opción con valor "JUGADOR" -->
+            <option value="JUGADOR">Jugador</option>
+            <!-- Opción con valor "ENTRENADOR" -->
+            <option value="ENTRENADOR">Entrenador</option>
+        </select>
+    </div>
+
+    <!-- Botón que envía el formulario -->
+    <button type="submit">Crear cuenta</button>
+</form>
+
+<!-- Enlace para volver a la pantalla de inicio de sesión -->
+<a th:href="@{/login}">Volver al login</a>
+</body>
+</html>
