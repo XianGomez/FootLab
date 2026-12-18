@@ -1,57 +1,49 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - FootLab</title>
-    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="/login.css">
 </head>
 <body>
-    <h1>FootLab</h1>
-    <p>Iniciar sesión</p>
+<h1>FootLab</h1>
+<p>Iniciar sesión</p>
 
-    <div class="caja">
-    <form id="formLogin" th:action="@{/login}" method="post">
-    <div>
-        <label for="username">Usuario:</label>
-        <input type="text" id="username" name="username" required>
-    </div>
+<div class="caja">
+    <form id="formLogin" action="/login" method="post">
+        <input type="hidden" id="rol" name="rol" value="jugador">
 
-    <div>
-        <label for="password">Contraseña:</label>
-        <input type="password" id="password" name="password" required>
-    </div>
-
-    <div>
-        <label>Tipo de cuenta:</label>
-        <div class="botones-rol">
-            <button type="button" class="btn-rol " data-rol="entrenador">Entrenador</button>
-            <button type="button" class="btn-rol activo" data-rol="jugador">Jugador</button>
+        <div>
+            <label for="username">Usuario:</label>
+            <input type="text" id="username" name="username" required>
         </div>
-        
 
-    <button type="submit"  class="btn-entrar" >Entrar</button>
+        <div>
+            <label for="password">Contraseña:</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+
+        <div>
+            <label>Tipo de cuenta:</label>
+            <div class="botones-rol">
+                <button type="button" class="btn-rol" data-rol="entrenador">Entrenador</button>
+                <button type="button" class="btn-rol activo" data-rol="jugador">Jugador</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-entrar">Entrar</button>
     </form>
-    </div>
+</div>
 
-    <!-- 
-    <div th:if="${param.error}">
-        Usuario o clave incorrectos
-    </div>
-    <div th:if="${param.logout}">
-        Sesión cerrada con éxito
-    </div>
-    -->
-
-    <script>
+<script>
     const botonesRol = document.querySelectorAll('.btn-rol');
     const inputRol = document.getElementById('rol');
 
     // Cambiar efecto activo al seleccionar Entrenador o Jugador
     botonesRol.forEach(function(boton) {
         boton.addEventListener('click', function() {
-        botonesRol.forEach(b => b.classList.remove('activo'));
+            botonesRol.forEach(b => b.classList.remove('activo'));
             this.classList.add('activo');
             inputRol.value = this.dataset.rol;
         });
@@ -66,7 +58,7 @@
             window.location.href = 'jugador.html';
         }
     });
-    </script>
+</script>
 
 </body>
 </html>
