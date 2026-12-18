@@ -1,0 +1,132 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  color: #1e293b;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+h1 {
+  color: #0f766e;
+  font-size: 32px;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.5px;
+}
+
+p {
+  color: #64748b;
+  margin: 0 0 22px 0;
+  font-size: 15px;
+}
+
+.caja {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-top: 5px solid #0f766e;
+  border-radius: 12px;
+  padding: 28px 30px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: #334155;
+  margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="password"] {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1e293b;
+  background-color: #f8fafc;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+  outline: none;
+  border-color: #0f766e;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
+
+/* Dos botones en la misma línea */
+.botones-rol {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+/* Estado normal (no seleccionado) */
+.btn-rol {
+  flex: 1;
+  padding: 10px;
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-rol:hover {
+  border-color: #0f766e;
+  color: #0f766e;
+}
+
+/* Efecto visual cuando está seleccionado */
+.btn-rol.activo {
+  background-color: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Botón de enviar (Entrar) */
+.btn-entrar {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  background-color: #0f172a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-entrar:hover {
+  background-color: #1e293b;
+}
+
+.btn-entrar:active {
+  transform: scale(0.98);
+}
