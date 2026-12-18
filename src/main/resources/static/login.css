@@ -130,3 +130,73 @@ input[type="password"]:focus {
 .btn-entrar:active {
   transform: scale(0.98);
 }
+/* Sección de registro dentro de .caja */
+.registro-seccion {
+  margin-top: 22px;
+}
+
+/* Línea divisoria con la misma paleta #cbd5e1 y #64748b */
+.separador {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.separador::before,
+.separador::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.separador span {
+  padding: 0 12px;
+}
+
+/* Título adaptado al color principal #1e293b */
+.registro-titulo {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 6px 0;
+}
+
+/* Texto secundario adaptado a #64748b */
+.registro-texto {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 16px 0;
+  line-height: 1.4;
+}
+
+/* Botón secundario estilo .btn-rol / .btn-entrar */
+.btn-crear-cuenta {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 10px 12px;
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-crear-cuenta:hover {
+  border-color: #0f766e;
+  color: #0f766e;
+  background-color: #ffffff;
+}
+
+.btn-crear-cuenta:active {
+  transform: scale(0.98);
+}
