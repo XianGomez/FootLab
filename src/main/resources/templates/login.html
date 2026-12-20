@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - FootLab</title>
-    <link rel="stylesheet" href="/login.css">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
 <body>
 <h1>FootLab</h1>
 <p>Iniciar sesión</p>
 
 <div class="caja">
-    <form id="formLogin" action="/login" method="post">
+    <form id="formLogin" th:action="@{/login}" method="post">
         <input type="hidden" id="rol" name="rol" value="jugador">
         <div>
             <label for="usuario">Usuario:</label>
-            <input type="text" id="usuario" name="usuario">
+            <input type="text" id="usuario" name="username" required>
         </div>
 
 
@@ -44,7 +44,7 @@
         <h2 class="registro-titulo">¿Eres nuevo/a por aquí? Regístrate</h2>
         <p class="registro-texto">Para acceder a esta página debe crear una cuenta primero.</p>
 
-        <a href="registro.html" class="btn-crear-cuenta">Crear nueva cuenta</a>
+        <a th:href="@{/register}" class="btn-crear-cuenta">Crear nueva cuenta</a>
     </div>
 
 </div>
@@ -62,15 +62,6 @@
         });
     });
 
-    // Botón de enviar (Entrar)
-    document.getElementById('formLogin').addEventListener('submit', function(e) {
-        e.preventDefault();
-        if (inputRol.value === 'entrenador') {
-            window.location.href = 'entrenador.html';
-        } else {
-            window.location.href = 'jugador.html';
-        }
-    });
 </script>
 
 </body>
