@@ -21,7 +21,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         try {
             http.authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/login", "/register", "/css/**").permitAll()
+                    .requestMatchers("/login", "/register", "/css/**", "/js/**").permitAll()
                     .requestMatchers("/entrenador/**").hasRole("ENTRENADOR")
                     .requestMatchers("/jugador/**").hasRole("JUGADOR")
                     .requestMatchers("/hola", "/**").hasAnyRole("ENTRENADOR", "JUGADOR")
