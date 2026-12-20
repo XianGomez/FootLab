@@ -1,72 +1,118 @@
 <!DOCTYPE html>
-<!-- Declara el espacio de nombres de Thymeleaf para atributos th:* -->
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <!-- Codificación de caracteres para tildes y ñ -->
     <meta charset="UTF-8">
-    <!-- Título de la pestaña del navegador -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro - FootLab</title>
+    <link rel="stylesheet" th:href="@{/css/register.css}">
 </head>
 <body>
-<!-- Encabezado principal -->
-<h2>Registro</h2>
+<h1>FootLab</h1>
+<p>Crear cuenta</p>
 
-<!-- Muestra el párrafo solo si el controlador añadió el atributo "error" al Model -->
-<p th:if="${error}" th:text="${error}"></p>
+<div class="caja">
+    <p th:if="${error}" th:text="${error}"></p>
 
-<!-- Formulario que envía POST a /register, enlaza con el objeto "usuario" e incluye token CSRF -->
-<form th:action="@{/register}" th:object="${usuario}" method="post">
-    <div>
-        <!-- Etiqueta para el campo username -->
-        <label>Usuario:</label>
-        <!-- Campo de texto vinculado a usuario.username; required exige rellenarlo en el navegador -->
-        <input type="text" th:field="*{username}" required />
+    <form id="formRegister" th:action="@{/register}" th:object="${usuario}" method="post">
+        <input type="hidden" id="rol" th:field="*{rol}">
+
         <div>
             <label for="nombre">Nombre:</label>
-            <input type="text" id="nombre" name="nombre" required>
+            <input type="text" id="nombre" th:field="*{nombre}" required>
         </div>
 
         <div>
             <label for="apellidos">Apellidos:</label>
-            <input type="text" id="apellidos" name="apellidos" required>
-        </div>
-
-        <div>
-            <label for="categorias">Categoria/s:</label>
-            <input type="text" id="categorias" name="categorias" required>
+            <input type="text" id="apellidos" th:field="*{apellidos}" required>
         </div>
 
         <div>
             <label for="club">Club:</label>
-            <input type="text" id="club" name="club" required>
+            <input type="text" id="club" th:field="*{club}" required>
         </div>
 
+        <div>
+            <label>Categoría/s:</label>
+            <div id="contenedorCategorias" class="checkbox-categorias">
+                <label class="checkbox-item" th:each="cat : ${T(org.footlabxc.footlab.model.Categoria).values()}">
+                    <input type="checkbox"
+                           class="input-categoria"
+                           name="categorias"
+                           th:value="${cat}"
+                           th:checked="${usuario.categorias != null and usuario.categorias.contains(cat)}">
+                    <span th:text="${cat}"></span>
+                </label>
+            </div>
+        </div>
+
+        <div>
+            <label for="password">Contraseña:</label>
+            <input type="password" id="password" th:field="*{password}" required>
+        </div>
+
+        <div>
+            <label>Tipo de cuenta:</label>
+            <div class="botones-rol">
+                <button type="button" class="btn-rol" data-rol="ENTRENADOR">Entrenador</button>
+                <button type="button" class="btn-rol activo" data-rol="JUGADOR">Jugador</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-entrar">Registrarse</button>
+    </form>
+
+    <div class="registro-seccion">
+        <div class="separador">
+            <span>O</span>
+        </div>
+
+        <p class="registro-titulo">¿Ya tienes una cuenta?</p>
+
+        <a th:href="@{/login}" class="btn-crear-cuenta">Entra en tu cuenta</a>
     </div>
+</div>
+<script>
+    const botonesRol = document.querySelectorAll('.btn-rol');
+    const inputRol = document.getElementById('rol');
+    const inputsCategoria = document.querySelectorAll('.input-categoria');
 
-    <div>
-        <!-- Etiqueta para el campo password -->
-        <label>Contraseña:</label>
-        <!-- Campo oculto al escribir, vinculado a usuario.password -->
-        <input type="password" th:field="*{password}" required />
-    </div>
+    if (!inputRol.value) {
+        inputRol.value = 'JUGADOR';
+    }
 
-    <div>
-        <!-- Etiqueta para seleccionar el rol -->
-        <label>Rol:</label>
-        <!-- Selector desplegable vinculado a usuario.rol -->
-        <select th:field="*{rol}">
-            <!-- Opción con valor "JUGADOR" -->
-            <option value="JUGADOR">Jugador</option>
-            <!-- Opción con valor "ENTRENADOR" -->
-            <option value="ENTRENADOR">Entrenador</option>
-        </select>
-    </div>
+    function actualizarModoCategorias(rol) {
+        const esJugador = rol === 'JUGADOR';
+        let yaMarcada = false;
 
-    <!-- Botón que envía el formulario -->
-    <button type="submit">Crear cuenta</button>
-</form>
+        inputsCategoria.forEach(function (input) {
+            input.type = esJugador ? 'radio' : 'checkbox';
 
-<!-- Enlace para volver a la pantalla de inicio de sesión -->
-<a th:href="@{/login}">Volver al login</a>
+            if (esJugador && input.checked) {
+                if (yaMarcada) {
+                    input.checked = false;
+                } else {
+                    yaMarcada = true;
+                }
+            }
+        });
+    }
+
+    function sincronizarBotonesRol() {
+        botonesRol.forEach(function (boton) {
+            boton.classList.toggle('activo', boton.dataset.rol === inputRol.value);
+        });
+    }
+
+    sincronizarBotonesRol();
+    actualizarModoCategorias(inputRol.value);
+
+    botonesRol.forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            inputRol.value = this.dataset.rol;
+            sincronizarBotonesRol();
+            actualizarModoCategorias(inputRol.value);
+        });
+    });
+</script>
 </body>
 </html>
