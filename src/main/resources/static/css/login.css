@@ -200,3 +200,11 @@ input[type="password"]:focus {
 .btn-crear-cuenta:active {
   transform: scale(0.98);
 }
+
+.alerta-exito {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: #334155;
+  margin-bottom: 12px;
+}
