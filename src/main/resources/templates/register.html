@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - FootLab</title>
+    <link rel="stylesheet" th:href="@{/css/register.css}">
+</head>
+<body>
+<h1>FootLab</h1>
+<p>Crear cuenta</p>
+
+<div class="caja">
+    <p th:if="${error}" th:text="${error}"></p>
+
+    <form id="formRegister" th:action="@{/register}" th:object="${usuario}" method="post">
+        <input type="hidden" id="rol" th:field="*{rol}">
+
+        <div>
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" th:field="*{nombre}" required>
+        </div>
+
+        <div>
+            <label for="apellidos">Apellidos:</label>
+            <input type="text" id="apellidos" th:field="*{apellidos}" required>
+        </div>
+
+        <label for="clubId">Club</label>
+        <select id="clubId" name="clubId" class="club-select" required>
+            <option value="">Selecciona un club</option>
+            <option th:each="c : ${clubes}"
+                    th:value="${c.id}"
+                    th:text="${c.nombre}">
+            </option>
+        </select>
+
+        <div>
+            <label>Categoría/s:</label>
+            <div id="contenedorCategorias" class="checkbox-categorias">
+                <label class="checkbox-item" th:each="cat : ${T(org.footlabxc.footlab.model.Categoria).values()}">
+                    <input type="checkbox"
+                           class="input-categoria"
+                           name="categorias"
+                           th:value="${cat}"
+                           th:checked="${usuario.categorias != null and usuario.categorias.contains(cat)}">
+                    <span th:text="${cat}"></span>
+                </label>
+            </div>
+        </div>
+
+        <div>
+            <label for="password">Contraseña:</label>
+            <input type="password" id="password" th:field="*{password}" required>
+        </div>
+
+        <div>
+            <label>Tipo de cuenta:</label>
+            <div class="botones-rol">
+                <button type="button" class="btn-rol" data-rol="ENTRENADOR">Entrenador</button>
+                <button type="button" class="btn-rol activo" data-rol="JUGADOR">Jugador</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-entrar">Registrarse</button>
+    </form>
+
+    <div class="registro-seccion">
+        <div class="separador">
+            <span>O</span>
+        </div>
+
+        <p class="registro-titulo">¿Ya tienes una cuenta?</p>
+
+        <a th:href="@{/login}" class="btn-crear-cuenta">Entra en tu cuenta</a>
+    </div>
+</div>
+<script>
+    const botonesRol = document.querySelectorAll('.btn-rol');
+    const inputRol = document.getElementById('rol');
+    const inputsCategoria = document.querySelectorAll('.input-categoria');
+
+    if (!inputRol.value) {
+        inputRol.value = 'JUGADOR';
+    }
+
+    function actualizarModoCategorias(rol) {
+        const esJugador = rol === 'JUGADOR';
+        let yaMarcada = false;
+
+        inputsCategoria.forEach(function (input) {
+            input.type = esJugador ? 'radio' : 'checkbox';
+
+            if (esJugador && input.checked) {
+                if (yaMarcada) {
+                    input.checked = false;
+                } else {
+                    yaMarcada = true;
+                }
+            }
+        });
+    }
+
+    function sincronizarBotonesRol() {
+        botonesRol.forEach(function (boton) {
+            boton.classList.toggle('activo', boton.dataset.rol === inputRol.value);
+        });
+    }
+
+    sincronizarBotonesRol();
+    actualizarModoCategorias(inputRol.value);
+
+    botonesRol.forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            inputRol.value = this.dataset.rol;
+            sincronizarBotonesRol();
+            actualizarModoCategorias(inputRol.value);
+        });
+    });
+</script>
+</body>
+</html>

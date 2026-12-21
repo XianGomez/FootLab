@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Hola - FootLab</title>
+</head>
+<body>
+    <h1>Has iniciado sesion correctamente!</h1>
+    <p>Usuario actual: <strong sec:authentication="name">usuario</strong></p>
+    <div sec:authorize="hasRole('ENTRENADOR')">
+        <p>Vista exclusiva entrenador</p>
+    </div>
+    <div sec:authorize="hasRole('JUGADOR')">
+        <p>Vista exlusiva jugador</p>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Cerrar sesión</button>
+    </form>
+</body>
+</html>

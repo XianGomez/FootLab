@@ -1,0 +1,287 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  color: #1e293b;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+h1 {
+  color: #0f766e;
+  font-size: 32px;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.5px;
+}
+
+body > p {
+  color: #64748b;
+  margin: 0 0 22px 0;
+  font-size: 15px;
+}
+
+.caja {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-top: 5px solid #0f766e;
+  border-radius: 12px;
+  padding: 28px 30px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: #334155;
+  margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="password"] {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1e293b;
+  background-color: #f8fafc;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+  outline: none;
+  border-color: #0f766e;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
+
+input[readonly] {
+  background-color: #e2e8f0;
+  color: #475569;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+input[readonly]:focus {
+  border-color: #cbd5e1;
+  box-shadow: none;
+  background-color: #e2e8f0;
+}
+
+/* Dos botones en la misma línea */
+.botones-rol {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+/* Estado normal (no seleccionado) */
+.btn-rol {
+  flex: 1;
+  padding: 10px;
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-rol:hover {
+  border-color: #0f766e;
+  color: #0f766e;
+}
+
+/* Efecto visual cuando está seleccionado */
+.btn-rol.activo {
+  background-color: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Botón de enviar (Registrarse) */
+.btn-entrar {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  background-color: #0f172a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-entrar:hover {
+  background-color: #1e293b;
+}
+
+.btn-entrar:active {
+  transform: scale(0.98);
+}
+
+/* Sección de login dentro de .caja */
+.registro-seccion {
+  margin-top: 22px;
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.separador::before,
+.separador::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.separador span {
+  padding: 0 12px;
+}
+
+.registro-titulo {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 6px 0;
+  text-align: center;
+}
+
+.registro-texto {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 16px 0;
+  line-height: 1.4;
+}
+
+.btn-crear-cuenta {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 10px 12px;
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-crear-cuenta:hover {
+  border-color: #0f766e;
+  color: #0f766e;
+  background-color: #ffffff;
+}
+
+.btn-crear-cuenta:active {
+  transform: scale(0.98);
+}
+
+.checkbox-categorias {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  padding: 8px 10px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.checkbox-item:hover {
+  border-color: #0f766e;
+  background-color: #f1f5f9;
+}
+
+.checkbox-item input[type="checkbox"] {
+  margin: 0;
+  accent-color: #0f766e;
+  cursor: pointer;
+}
+select.club-select {
+  display: block;
+  width: 100%;
+  padding: 10px 36px 10px 12px;
+  margin-bottom: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1e293b;
+  background-color: #f8fafc;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+select.club-select:hover {
+  border-color: #0f766e;
+  background-color: #f1f5f9;
+}
+
+select.club-select:focus {
+  outline: none;
+  border-color: #0f766e;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
+
+select.club-select option {
+  background-color: #ffffff;
+  color: #1e293b;
+}
