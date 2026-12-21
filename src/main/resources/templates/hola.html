@@ -1,21 +1,175 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Hola - FootLab</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Inicio</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <link rel="stylesheet" th:href="@{/css/calendario.css}">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 </head>
 <body>
-    <h1>Has iniciado sesion correctamente!</h1>
-    <p>Usuario actual: <strong sec:authentication="name">usuario</strong></p>
-    <div sec:authorize="hasRole('ENTRENADOR')">
-        <p>Vista exclusiva entrenador</p>
+<div class="panel-container">
+    <header class="panel-header">
+        <div>
+            <h1>FootLab</h1>
+            <p th:if="${esEntrenador}">Calendario de entrenamientos y tareas del workshop</p>
+            <p th:unless="${esEntrenador}">Panel de inicio</p>
+        </div>
+        <div class="panel-actions">
+            <a th:if="${esEntrenador}" th:href="@{/workshop/tareas}" class="btn-crear-cuenta">Workshop de tareas</a>
+            <form th:action="@{/logout}" method="post" class="form-inline">
+                <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${mensaje}" class="alerta alerta-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+    <div class="calendario-layout" th:if="${esEntrenador}">
+        <section class="panel-card calendario-card">
+            <div class="calendario-toolbar-info">
+                <h2>Calendario mensual</h2>
+                <span class="calendario-hint">Haz clic en cualquier día para configurar su sesión</span>
+            </div>
+            <div id="calendar"></div>
+        </section>
+
+        <aside class="calendario-sidebar">
+            <section class="panel-card">
+                <h2>Configurar sesión</h2>
+                <form th:action="@{/entrenador/calendario/sesiones}" method="post">
+                    <div class="campo-grupo">
+                        <label for="fecha">Fecha</label>
+                        <input type="date" id="fecha" name="fecha" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="horaInicio">Hora de inicio</label>
+                        <input type="time" id="horaInicio" name="horaInicio" value="18:00">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="categoria">Categoría</label>
+                        <select id="categoria" name="categoria" class="club-select" required>
+                            <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}"></option>
+                        </select>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="titulo">Título de la sesión</label>
+                        <input type="text" id="titulo" name="titulo" placeholder="Ej. Transiciones y finalización" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="notas">Notas</label>
+                        <input type="text" id="notas" name="notas" placeholder="Campo anexo, material...">
+                    </div>
+
+                    <button type="submit" class="btn-entrar">Guardar sesión</button>
+                </form>
+            </section>
+
+            <section class="panel-card">
+                <h2>Sesiones y tareas</h2>
+
+                <div th:if="${sesionesClub != null and !#lists.isEmpty(sesionesClub)}" class="sesiones-lista">
+                    <article class="sesion-item" th:each="s : ${sesionesClub}" th:attr="data-sesion-id=${s.id}">
+                        <div class="sesion-cabecera">
+                            <div>
+                                <strong th:text="${s.titulo}"></strong>
+                                <div class="sesion-meta">
+                                    <span th:text="${s.diaEntrenamiento.fecha}"></span>
+                                    <span th:if="${s.horaInicio != null}" th:text="' · ' + ${s.horaInicio}"></span>
+                                    <span class="badge" th:text="${s.diaEntrenamiento.categoria}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <ul class="tareas-sesion" th:if="${!#lists.isEmpty(s.tareas)}">
+                            <li th:each="t : ${s.tareas}">
+                                <div class="tarea-info">
+                                    <span th:text="${t.titulo}"></span>
+                                    <small th:if="${t.fase != null}" th:text="'(' + ${t.fase} + ')'"></small>
+                                </div>
+                                <form th:action="@{/entrenador/calendario/sesiones/{sesionId}/tareas/{tareaId}/quitar(sesionId=${s.id},tareaId=${t.id})}"
+                                      method="post" class="form-inline">
+                                    <button type="submit" class="btn-denegar btn-sm">Quitar</button>
+                                </form>
+                            </li>
+                        </ul>
+                        <p class="vacio-msg" th:if="${#lists.isEmpty(s.tareas)}">
+                            Sin tareas asignadas todavía.
+                        </p>
+
+                        <form th:action="@{/entrenador/calendario/sesiones/{sesionId}/tareas(sesionId=${s.id})}"
+                              method="post" class="asignar-tarea-form">
+                            <select name="tareaId" class="club-select" required>
+                                <option value="">Seleccionar tarea del workshop...</option>
+                                <option th:each="tw : ${tareasWorkshop}"
+                                        th:value="${tw.id}"
+                                        th:text="${tw.titulo + (tw.fase != null ? ' [' + tw.fase + ']' : '')}">
+                                </option>
+                            </select>
+                            <button type="submit" class="btn-aprobar btn-sm">Añadir</button>
+                        </form>
+                    </article>
+                </div>
+
+                <p class="vacio-msg" th:if="${sesionesClub == null or #lists.isEmpty(sesionesClub)}">
+                    Aún no hay sesiones creadas. Selecciona un día en el calendario.
+                </p>
+            </section>
+        </aside>
     </div>
-    <div sec:authorize="hasRole('JUGADOR')">
-        <p>Vista exlusiva jugador</p>
-    </div>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Cerrar sesión</button>
-    </form>
+</div>
+
+<script th:if="${esEntrenador}">
+    document.addEventListener('DOMContentLoaded', function () {
+        const calendarEl = document.getElementById('calendar');
+        const fechaInput = document.getElementById('fecha');
+        const tituloInput = document.getElementById('titulo');
+
+        if (!calendarEl) {
+            return;
+        }
+
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            locale: 'es',
+            firstDay: 1,
+            height: 'auto',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek'
+            },
+            events: '/entrenador/calendario/eventos',
+            dateClick: function (info) {
+                if (fechaInput) {
+                    fechaInput.value = info.dateStr;
+                    fechaInput.focus();
+                }
+                if (tituloInput && !tituloInput.value) {
+                    tituloInput.placeholder = 'Sesión del ' + info.dateStr;
+                }
+            },
+            eventClick: function (info) {
+                const sesionId = info.event.id;
+                const card = document.querySelector('[data-sesion-id="' + sesionId + '"]');
+                if (card) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    card.classList.add('sesion-destacada');
+                    setTimeout(function () {
+                        card.classList.remove('sesion-destacada');
+                    }, 1600);
+                }
+            }
+        });
+
+        calendar.render();
+    });
+</script>
 </body>
 </html>
