@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - FootLab</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+</head>
+<body>
+<div class="panel-container">
+    <header class="panel-header">
+        <div>
+            <h1>FootLab</h1>
+            <p>Panel de administración — clubes y solicitudes pendientes</p>
+        </div>
+        <div class="panel-actions">
+            <a th:href="@{/hola}" class="btn-crear-cuenta">Inicio</a>
+            <form th:action="@{/logout}" method="post" class="form-inline">
+                <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${mensaje}" class="alerta alerta-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+    <div class="panel-grid">
+        <aside>
+            <section class="panel-card">
+                <h2>Crear club</h2>
+                <form th:action="@{/admin/clubes}" th:object="${club}" method="post">
+                    <div class="campo-grupo">
+                        <label for="nombre">Nombre del club</label>
+                        <input type="text" id="nombre" th:field="*{nombre}" placeholder="Ej. Club Deportivo Imaginario" required>
+                    </div>
+
+                    <button type="submit" class="btn-entrar">Guardar club</button>
+                </form>
+            </section>
+        </aside>
+
+        <main>
+            <section class="panel-card">
+                <h2>Usuarios pendientes</h2>
+                <div class="tabla-wrap" th:if="${usuariosPendientes != null and !#lists.isEmpty(usuariosPendientes)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Nombre</th>
+                            <th>Rol</th>
+                            <th>Club</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${usuariosPendientes}">
+                            <td th:text="${u.username}"></td>
+                            <td th:text="${u.nombre + ' ' + u.apellidos}"></td>
+                            <td><span class="badge" th:text="${u.rol}"></span></td>
+                            <td th:text="${u.club != null ? u.club.nombre : 'Sin club'}"></td>
+                            <td>
+                                <div class="celda-acciones">
+                                    <form th:action="@{/admin/usuarios/{id}/aprobar(id=${u.id})}" method="post" class="form-inline">
+                                        <button type="submit" class="btn-aprobar">Aceptar</button>
+                                    </form>
+                                    <form th:action="@{/admin/usuarios/{id}/denegar(id=${u.id})}" method="post" class="form-inline">
+                                        <button type="submit" class="btn-denegar">Denegar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="vacio-msg" th:if="${usuariosPendientes == null or #lists.isEmpty(usuariosPendientes)}">
+                    No hay usuarios pendientes de aprobación.
+                </p>
+            </section>
+
+            <section class="panel-card">
+                <h2>Clubes registrados</h2>
+                <div class="tabla-wrap" th:if="${clubes != null and !#lists.isEmpty(clubes)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${clubes}">
+                            <td th:text="${c.id}"></td>
+                            <td th:text="${c.nombre}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="vacio-msg" th:if="${clubes == null or #lists.isEmpty(clubes)}">
+                    Todavía no hay clubes creados.
+                </p>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
