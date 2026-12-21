@@ -11,18 +11,34 @@
 <p>Iniciar sesión</p>
 
 <div class="caja">
-    <p th:if="${param.error}">Usuario o contraseña incorrectos.</p>
-    <p th:if="${param.logout}">Sesión cerrada.</p>
-    <p th:if="${param.registered}">Cuenta creada. Ya puedes iniciar sesión.</p>
+    <div th:if="${param.registered}" class="aviso-login aviso-ok">
+        <div>Registro completado. Espera a que un administrador apruebe tu cuenta.</div>
+        <div th:if="${usernameGenerado}" class="aviso-usuario">
+            Tu usuario para iniciar sesión es: <strong th:text="${usernameGenerado}"></strong>
+        </div>
+    </div>
+
+    <div th:if="${param.pending}" class="aviso-login aviso-pendiente">
+        Tu cuenta aún no ha sido aceptada por un administrador.
+    </div>
+
+    <div th:if="${param.rejected}" class="aviso-login aviso-error">
+        Tu solicitud de registro ha sido denegada.
+    </div>
+
+    <div th:if="${param.error}" class="aviso-login aviso-error">
+        Usuario o contraseña incorrectos.
+    </div>
+
+    <div th:if="${param.logout}" class="aviso-login aviso-ok">
+        Has cerrado sesión.
+    </div>
 
     <form id="formLogin" th:action="@{/login}" method="post">
         <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <input type="hidden" id="rol" name="rol" value="JUGADOR">
 
-        <div th:if="${usernameGenerado}" class="alerta-exito">
-            Tu usuario para iniciar sesión es:
-            <strong th:text="${usernameGenerado}"></strong>
-        </div>
+
 
         <div>
             <label for="username">Usuario:</label>
