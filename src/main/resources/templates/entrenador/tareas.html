@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Mi biblioteca de tareas</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <link rel="stylesheet" th:href="@{/css/calendario.css}">
+</head>
+<body>
+<div class="panel-container">
+    <header class="panel-header">
+        <div>
+            <h1>Mi biblioteca de tareas</h1>
+            <p>Crea tareas sueltas y guárdalas en tu espacio privado</p>
+        </div>
+        <div class="panel-actions">
+            <a th:href="@{/hola}" class="btn-crear-cuenta">Volver al calendario</a>
+            <form th:action="@{/logout}" method="post" class="form-inline">
+                <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${mensaje}" class="alerta alerta-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+    <div class="calendario-layout">
+        <section class="panel-card calendario-card">
+            <h2>Nueva tarea</h2>
+            <form th:action="@{/entrenador/tareas}" method="post" enctype="multipart/form-data">
+                <div class="campo-grupo">
+                    <label for="titulo">Título</label>
+                    <input type="text" id="titulo" name="titulo" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="jugadores">Número de jugadores</label>
+                    <input type="number" id="jugadores" name="jugadores" min="1" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="dificultad">Dificultad</label>
+                    <select id="dificultad" name="dificultad" class="club-select" required>
+                        <option th:each="dif : ${dificultades}" th:value="${dif}" th:text="${dif}"></option>
+                    </select>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="objectivos">Objetivos</label>
+                    <input type="text" id="objectivos" name="objectivos" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion" rows="4" required></textarea>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="imagen">Esquema / imagen (opcional)</label>
+                    <input type="file" id="imagen" name="imagen" accept="image/*">
+                </div>
+
+                <button type="submit" class="btn-entrar">Guardar en biblioteca</button>
+            </form>
+        </section>
+
+        <section class="panel-card">
+            <h2>Tareas guardadas</h2>
+
+            <div th:if="${tareas != null and !#lists.isEmpty(tareas)}" class="sesiones-lista">
+                <article class="sesion-item" th:each="t : ${tareas}">
+                    <div class="sesion-cabecera">
+                        <div>
+                            <strong th:text="${t.titulo}"></strong>
+                            <div class="sesion-meta">
+                                <span class="badge" th:text="${t.dificultad}"></span>
+                                <span th:text="${t.jugadores} + ' jugadores'"></span>
+                                <span>Privada</span>
+                            </div>
+                        </div>
+                        <form th:action="@{/entrenador/tareas/{id}/eliminar(id=${t.id})}"
+                              method="post" class="form-inline">
+                            <button type="submit" class="btn-denegar btn-sm">Eliminar</button>
+                        </form>
+                    </div>
+
+                    <p th:text="${t.objectivos}"></p>
+                    <p th:text="${t.descripcion}"></p>
+
+                    <div th:if="${t.imagen != null and #arrays.length(t.imagen) > 0}">
+                        <img th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                             alt="Esquema de la tarea"
+                             style="max-width: 100%; border-radius: 8px; margin-top: 8px;">
+                    </div>
+                </article>
+            </div>
+
+            <p class="vacio-msg" th:if="${tareas == null or #lists.isEmpty(tareas)}">
+                Todavía no tienes tareas en tu biblioteca privada.
+            </p>
+        </section>
+    </div>
+</div>
+</body>
+</html>

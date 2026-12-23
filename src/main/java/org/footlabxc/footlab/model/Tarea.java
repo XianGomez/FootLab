@@ -2,6 +2,9 @@ package org.footlabxc.footlab.model;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "tareas")
 public class Tarea {
@@ -13,15 +16,30 @@ public class Tarea {
     @Column(nullable = false)
     private String titulo;
 
-    private String fase;
-    private Integer duracionMin;
+    @Column(nullable = false)
+    private int jugadores;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(nullable = false)
+    private String objectivos;
+
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String descripcion;
+
+    @Column(name = "imagen", columnDefinition = "LONGBLOB")
+    private byte[] imagen;
+
+    private String imagenContentType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Dificultad dificultad;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creador_id")
     private Usuario creador;
+
+    @Column(nullable = false)
+    private boolean publicada = false;
 
     public Tarea() {
     }
@@ -35,14 +53,6 @@ public class Tarea {
 
     public void setTitulo(String titulo) { this.titulo = titulo; }
 
-    public String getFase() { return fase; }
-
-    public void setFase(String fase) { this.fase = fase; }
-
-    public Integer getDuracionMin() { return duracionMin; }
-
-    public void setDuracionMin(Integer duracionMin) { this.duracionMin = duracionMin; }
-
     public String getDescripcion() { return descripcion; }
 
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
@@ -50,4 +60,52 @@ public class Tarea {
     public Usuario getCreador() { return creador; }
 
     public void setCreador(Usuario creador) { this.creador = creador; }
+
+    public Dificultad getDificultad() {
+        return dificultad;
+    }
+
+    public int getJugadores() {
+        return jugadores;
+    }
+
+    public String getObjectivos() {
+        return objectivos;
+    }
+
+    public byte[] getImagen() {
+        return imagen;
+    }
+
+    public void setImagen(byte[] imagen) {
+        this.imagen = imagen;
+    }
+
+    public String getImagenContentType() {
+        return imagenContentType;
+    }
+
+    public void setImagenContentType(String imagenContentType) {
+        this.imagenContentType = imagenContentType;
+    }
+
+    public void setJugadores(int jugadores) {
+        this.jugadores = jugadores;
+    }
+
+    public void setDificultad(Dificultad dificultad) {
+        this.dificultad = dificultad;
+    }
+
+    public void setObjectivos(String objectivos) {
+        this.objectivos = objectivos;
+    }
+
+    public boolean isPublicada() {
+        return publicada;
+    }
+
+    public void setPublicada(boolean publicada) {
+        this.publicada = publicada;
+    }
 }

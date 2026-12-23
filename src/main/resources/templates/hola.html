@@ -17,7 +17,8 @@
             <p th:unless="${esEntrenador}">Panel de inicio</p>
         </div>
         <div class="panel-actions">
-            <a th:if="${esEntrenador}" th:href="@{/workshop/tareas}" class="btn-crear-cuenta">Workshop de tareas</a>
+            <a th:if="${esEntrenador}" th:href="@{/entrenamientos/nuevo}" class="btn-crear-cuenta">Nueva sesión</a>
+            <a th:if="${esEntrenador}" th:href="@{/entrenador/tareas}" class="btn-crear-cuenta">Mi biblioteca</a>
             <form th:action="@{/logout}" method="post" class="form-inline">
                 <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
             </form>
@@ -31,46 +32,12 @@
         <section class="panel-card calendario-card">
             <div class="calendario-toolbar-info">
                 <h2>Calendario mensual</h2>
-                <span class="calendario-hint">Haz clic en cualquier día para configurar su sesión</span>
+                <span class="calendario-hint">Haz clic en cualquier día para abrir el asistente de sesión</span>
             </div>
             <div id="calendar"></div>
         </section>
 
         <aside class="calendario-sidebar">
-            <section class="panel-card">
-                <h2>Configurar sesión</h2>
-                <form th:action="@{/entrenador/calendario/sesiones}" method="post">
-                    <div class="campo-grupo">
-                        <label for="fecha">Fecha</label>
-                        <input type="date" id="fecha" name="fecha" required>
-                    </div>
-
-                    <div class="campo-grupo">
-                        <label for="horaInicio">Hora de inicio</label>
-                        <input type="time" id="horaInicio" name="horaInicio" value="18:00">
-                    </div>
-
-                    <div class="campo-grupo">
-                        <label for="categoria">Categoría</label>
-                        <select id="categoria" name="categoria" class="club-select" required>
-                            <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}"></option>
-                        </select>
-                    </div>
-
-                    <div class="campo-grupo">
-                        <label for="titulo">Título de la sesión</label>
-                        <input type="text" id="titulo" name="titulo" placeholder="Ej. Transiciones y finalización" required>
-                    </div>
-
-                    <div class="campo-grupo">
-                        <label for="notas">Notas</label>
-                        <input type="text" id="notas" name="notas" placeholder="Campo anexo, material...">
-                    </div>
-
-                    <button type="submit" class="btn-entrar">Guardar sesión</button>
-                </form>
-            </section>
-
             <section class="panel-card">
                 <h2>Sesiones y tareas</h2>
 
@@ -91,7 +58,7 @@
                             <li th:each="t : ${s.tareas}">
                                 <div class="tarea-info">
                                     <span th:text="${t.titulo}"></span>
-                                    <small th:if="${t.fase != null}" th:text="'(' + ${t.fase} + ')'"></small>
+                                    <small th:if="${t.dificultad != null}" th:text="'(' + ${t.dificultad} + ')'"></small>
                                 </div>
                                 <form th:action="@{/entrenador/calendario/sesiones/{sesionId}/tareas/{tareaId}/quitar(sesionId=${s.id},tareaId=${t.id})}"
                                       method="post" class="form-inline">
@@ -109,7 +76,7 @@
                                 <option value="">Seleccionar tarea del workshop...</option>
                                 <option th:each="tw : ${tareasWorkshop}"
                                         th:value="${tw.id}"
-                                        th:text="${tw.titulo + (tw.fase != null ? ' [' + tw.fase + ']' : '')}">
+                                        th:text="${tw.titulo + (tw.dificultad != null ? ' [' + tw.dificultad + ']' : '')}">
                                 </option>
                             </select>
                             <button type="submit" class="btn-aprobar btn-sm">Añadir</button>
@@ -128,9 +95,6 @@
 <script th:if="${esEntrenador}">
     document.addEventListener('DOMContentLoaded', function () {
         const calendarEl = document.getElementById('calendar');
-        const fechaInput = document.getElementById('fecha');
-        const tituloInput = document.getElementById('titulo');
-
         if (!calendarEl) {
             return;
         }
@@ -147,13 +111,7 @@
             },
             events: '/entrenador/calendario/eventos',
             dateClick: function (info) {
-                if (fechaInput) {
-                    fechaInput.value = info.dateStr;
-                    fechaInput.focus();
-                }
-                if (tituloInput && !tituloInput.value) {
-                    tituloInput.placeholder = 'Sesión del ' + info.dateStr;
-                }
+                window.location.href = '/entrenamientos/nuevo?fecha=' + encodeURIComponent(info.dateStr);
             },
             eventClick: function (info) {
                 const sesionId = info.event.id;

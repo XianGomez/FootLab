@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Fase 2: Creación del entrenamiento</title>
+    <link rel="stylesheet" th:href="@{/css/entrenamiento.css}">
+</head>
+<body>
+<div class="contenedor">
+    <nav class="pasos">
+        <a th:href="@{/entrenamientos/nuevo/estado-jugadores}" class="paso">1. Estado (Borg)</a>
+        <a th:href="@{/entrenamientos/nuevo/construccion}" class="paso activo">2. Creación de sesión</a>
+        <span class="paso">3. Ficha técnica</span>
+    </nav>
+
+    <h1>Creación del entrenamiento</h1>
+    <p class="subtexto">Filtra por texto o dificultad y añade tareas a cada bloque. Puedes minimizar (-) o quitar (x) Calentamiento y Vuelta a la calma.</p>
+
+    <div class="restaurar-zona">
+        <button type="button" id="btn-restaurar-cal" class="btn"
+                th:style="${sesionWizard.incluirCalentamiento} ? 'display:none;' : 'display:inline-block;'"
+                onclick="restaurar('ventana-calentamiento', 'incluirCalentamiento', 'btn-restaurar-cal')">
+            + Añadir calentamiento
+        </button>
+        <button type="button" id="btn-restaurar-vuelta" class="btn"
+                th:style="${sesionWizard.incluirVueltaCalma} ? 'display:none;' : 'display:inline-block;'"
+                onclick="restaurar('ventana-vuelta', 'incluirVueltaCalma', 'btn-restaurar-vuelta')">
+            + Añadir vuelta a la calma
+        </button>
+    </div>
+
+    <form th:action="@{/entrenamientos/nuevo/construccion}" method="post" id="form-wizard-fase2">
+        <input type="hidden" id="incluirCalentamiento" name="incluirCalentamiento"
+               th:value="${sesionWizard.incluirCalentamiento}">
+        <input type="hidden" id="incluirVueltaCalma" name="incluirVueltaCalma"
+               th:value="${sesionWizard.incluirVueltaCalma}">
+
+        <!-- Calentamiento -->
+        <section id="ventana-calentamiento" class="ventana"
+                 th:style="${sesionWizard.incluirCalentamiento} ? 'display:block;' : 'display:none;'">
+            <div class="ventana-header">
+                <div class="ventana-controles">
+                    <button type="button" class="btn-win" onclick="minimizar('body-calentamiento')">-</button>
+                    <button type="button" class="btn-win cerrar"
+                            onclick="quitar('ventana-calentamiento', 'incluirCalentamiento', 'btn-restaurar-cal')">x</button>
+                </div>
+                <span>Calentamiento</span>
+            </div>
+            <div id="body-calentamiento" class="ventana-body">
+                <div th:replace="~{::selectorBloque('cal', 'calentamientoIds', ${sesionWizard.calentamientoIds})}"></div>
+            </div>
+        </section>
+
+        <!-- Parte principal -->
+        <section id="ventana-principal" class="ventana">
+            <div class="ventana-header">
+                <span>Tareas principales</span>
+            </div>
+            <div class="ventana-body">
+                <div th:replace="~{::selectorBloque('prin', 'partePrincipalIds', ${sesionWizard.partePrincipalIds})}"></div>
+            </div>
+        </section>
+
+        <!-- Vuelta a la calma -->
+        <section id="ventana-vuelta" class="ventana"
+                 th:style="${sesionWizard.incluirVueltaCalma} ? 'display:block;' : 'display:none;'">
+            <div class="ventana-header">
+                <div class="ventana-controles">
+                    <button type="button" class="btn-win" onclick="minimizar('body-vuelta')">-</button>
+                    <button type="button" class="btn-win cerrar"
+                            onclick="quitar('ventana-vuelta', 'incluirVueltaCalma', 'btn-restaurar-vuelta')">x</button>
+                </div>
+                <span>Vuelta a la calma</span>
+            </div>
+            <div id="body-vuelta" class="ventana-body">
+                <div th:replace="~{::selectorBloque('vuelta', 'vueltaCalmaIds', ${sesionWizard.vueltaCalmaIds})}"></div>
+            </div>
+        </section>
+
+        <div class="acciones">
+            <a th:href="@{/entrenamientos/nuevo/estado-jugadores}" class="btn">Volver</a>
+            <button type="submit" class="btn btn-primario">Ver ficha técnica</button>
+        </div>
+    </form>
+</div>
+
+<!-- Definición del fragmento fuera del flujo visible -->
+<th:block th:if="false">
+    <div th:fragment="selectorBloque(clave, inputName, seleccionadosIds)" class="selector-bloque" th:attr="data-clave=${clave}">
+        <div class="filtros-fila">
+            <input type="text"
+                   th:id="'buscar-' + ${clave}"
+                   placeholder="Buscar por título, objetivo o jugadores..."
+                   oninput="filtrarCatalogo(this.closest('.selector-bloque'))">
+            <select th:id="'dif-' + ${clave}" onchange="filtrarCatalogo(this.closest('.selector-bloque'))">
+                <option value="">Todas las dificultades</option>
+                <option value="LUDICO">LUDICO</option>
+                <option value="FACIL">FACIL</option>
+                <option value="MEDIO">MEDIO</option>
+                <option value="AVANZADO">AVANZADO</option>
+                <option value="DIFICIL">DIFICIL</option>
+                <option value="MUY_DIFICIL">MUY_DIFICIL</option>
+            </select>
+        </div>
+
+        <div class="selector-grid">
+            <div class="panel-lista">
+                <div class="panel-lista-titulo">Catálogo disponible</div>
+                <div class="catalogo-items">
+                    <div class="tarea-fila item-catalogo"
+                         th:each="t : ${tareasDisponibles}"
+                         th:attr="data-id=${t.id},
+                                  data-dificultad=${t.dificultad},
+                                  data-texto=${#strings.toLowerCase(t.titulo + ' ' + t.objectivos + ' ' + t.jugadores)}">
+                        <div class="tarea-info">
+                            <strong th:text="${t.titulo}"></strong>
+                            <span class="tarea-meta"
+                                  th:text="${t.dificultad + ' · ' + t.jugadores + ' jug. · ' + (t.publicada ? 'Workshop' : 'Privada')}"></span>
+                        </div>
+                        <div class="tarea-acciones">
+                            <button type="button" class="btn-mini" onclick="agregarTarea(this)">+ Añadir</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-lista">
+                <div class="panel-lista-titulo">
+                    Seleccionadas (<span class="contador-sel">0</span>)
+                </div>
+                <div class="seleccionadas-items"></div>
+            </div>
+        </div>
+
+        <select th:name="${inputName}" multiple class="select-oculto">
+            <option th:each="idSel : ${seleccionadosIds}" th:value="${idSel}" selected th:text="${idSel}"></option>
+        </select>
+    </div>
+</th:block>
+
+<script>
+    function minimizar(bodyId) {
+        const body = document.getElementById(bodyId);
+        if (body) {
+            body.style.display = body.style.display === 'none' ? 'block' : 'none';
+        }
+    }
+
+    function quitar(ventanaId, inputId, btnRestaurarId) {
+        document.getElementById(ventanaId).style.display = 'none';
+        document.getElementById(inputId).value = 'false';
+        document.getElementById(btnRestaurarId).style.display = 'inline-block';
+    }
+
+    function restaurar(ventanaId, inputId, btnRestaurarId) {
+        document.getElementById(ventanaId).style.display = 'block';
+        document.getElementById(inputId).value = 'true';
+        document.getElementById(btnRestaurarId).style.display = 'none';
+    }
+
+    function filtrarCatalogo(bloque) {
+        const clave = bloque.dataset.clave;
+        const texto = (document.getElementById('buscar-' + clave).value || '').trim().toLowerCase();
+        const dif = document.getElementById('dif-' + clave).value;
+        const items = bloque.querySelectorAll('.item-catalogo');
+
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            const coincideTexto = !texto || (item.dataset.texto || '').includes(texto);
+            const coincideDif = !dif || item.dataset.dificultad === dif;
+            item.style.display = (coincideTexto && coincideDif) ? 'flex' : 'none';
+        }
+    }
+
+    function agregarTarea(btn) {
+        const item = btn.closest('.item-catalogo');
+        const bloque = btn.closest('.selector-bloque');
+        agregarPorId(bloque, item.dataset.id);
+    }
+
+    function agregarPorId(bloque, id) {
+        const contSel = bloque.querySelector('.seleccionadas-items');
+        if (contSel.querySelector('[data-id="' + id + '"]')) {
+            return;
+        }
+
+        const origen = bloque.querySelector('.item-catalogo[data-id="' + id + '"]');
+        if (!origen) {
+            return;
+        }
+
+        const titulo = origen.querySelector('strong').textContent;
+        const meta = origen.querySelector('.tarea-meta').textContent;
+
+        const fila = document.createElement('div');
+        fila.className = 'tarea-fila';
+        fila.dataset.id = id;
+        fila.innerHTML =
+            '<div class="tarea-info">' +
+            '<strong></strong>' +
+            '<span class="tarea-meta"></span>' +
+            '</div>' +
+            '<div class="tarea-acciones">' +
+            '<button type="button" class="btn-mini" onclick="moverFila(this, -1)">↑</button>' +
+            '<button type="button" class="btn-mini" onclick="moverFila(this, 1)">↓</button>' +
+            '<button type="button" class="btn-mini" onclick="quitarSeleccion(this)">Quitar</button>' +
+            '</div>';
+
+        fila.querySelector('strong').textContent = titulo;
+        fila.querySelector('.tarea-meta').textContent = meta;
+        contSel.appendChild(fila);
+
+        sincronizarSelect(bloque);
+    }
+
+    function moverFila(btn, delta) {
+        const fila = btn.closest('.tarea-fila');
+        const contSel = fila.parentElement;
+        const bloque = fila.closest('.selector-bloque');
+
+        if (delta < 0 && fila.previousElementSibling) {
+            contSel.insertBefore(fila, fila.previousElementSibling);
+        } else if (delta > 0 && fila.nextElementSibling) {
+            contSel.insertBefore(fila.nextElementSibling, fila);
+        }
+        sincronizarSelect(bloque);
+    }
+
+    function quitarSeleccion(btn) {
+        const fila = btn.closest('.tarea-fila');
+        const bloque = fila.closest('.selector-bloque');
+        fila.remove();
+        sincronizarSelect(bloque);
+    }
+
+    function sincronizarSelect(bloque) {
+        const select = bloque.querySelector('select.select-oculto');
+        const filas = bloque.querySelectorAll('.seleccionadas-items .tarea-fila');
+        select.innerHTML = '';
+
+        for (let i = 0; i < filas.length; i++) {
+            const opt = document.createElement('option');
+            opt.value = filas[i].dataset.id;
+            opt.selected = true;
+            opt.textContent = filas[i].dataset.id;
+            select.appendChild(opt);
+        }
+
+        const contador = bloque.querySelector('.contador-sel');
+        if (contador) {
+            contador.textContent = String(filas.length);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const bloques = document.querySelectorAll('.selector-bloque');
+        for (let i = 0; i < bloques.length; i++) {
+            const bloque = bloques[i];
+            const select = bloque.querySelector('select.select-oculto');
+            const idsPrevios = [];
+            for (let j = 0; j < select.options.length; j++) {
+                if (select.options[j].selected) {
+                    idsPrevios.push(select.options[j].value);
+                }
+            }
+            for (let k = 0; k < idsPrevios.length; k++) {
+                agregarPorId(bloque, idsPrevios[k]);
+            }
+            sincronizarSelect(bloque);
+        }
+    });
+</script>
+</body>
+</html>
