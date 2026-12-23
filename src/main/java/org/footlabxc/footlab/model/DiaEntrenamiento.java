@@ -32,26 +32,26 @@ public class DiaEntrenamiento {
     @Column(nullable = false)
     private Categoria categoria;
 
-    @OneToMany(mappedBy = "sesion", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Tarea> tareas = new ArrayList<>();
+    @OneToMany(mappedBy = "diaEntrenamiento", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Sesion> sesiones = new ArrayList<>();
 
     public DiaEntrenamiento() {}
 
-    public DiaEntrenamiento(Club club, Usuario entrenador, LocalDate fecha, LocalTime hora, Categoria categoria, List<Tarea> tareas) {
+    public DiaEntrenamiento(Club club, Usuario entrenador, LocalDate fecha, LocalTime hora, Categoria categoria, List<Sesion> sesiones) {
         this.club = club;
         this.entrenador = entrenador;
         this.fecha = fecha;
         this.horaInicio = hora;
         this.categoria = categoria;
-        this.tareas = tareas;
+        this.sesiones = sesiones;
     }
 
     public Long getId() {
         return id;
     }
 
-    public List<Tarea> getTareas() {
-        return tareas;
+    public List<Sesion> getSesiones() {
+        return sesiones;
     }
 
     public Categoria getCategoria() {
@@ -74,8 +74,8 @@ public class DiaEntrenamiento {
         return entrenador;
     }
 
-    public void setTareas(List<Tarea> tareas) {
-        this.tareas = tareas;
+    public void setSesiones(List<Sesion> sesiones) {
+        this.sesiones = sesiones;
     }
 
     public void setId(Long id) {
