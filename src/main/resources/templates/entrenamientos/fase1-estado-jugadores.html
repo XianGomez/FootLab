@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Fase 1: Estado de jugadores</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <link rel="stylesheet" th:href="@{/css/entrenamiento.css}">
+</head>
+<body>
+<div class="contenedor">
+    <nav class="pasos">
+        <a th:href="@{/entrenamientos/nuevo/estado-jugadores}" class="paso activo">1. Estado (Borg)</a>
+        <span class="paso">2. Creación de sesión</span>
+        <span class="paso">3. Ficha técnica</span>
+    </nav>
+
+    <h1>Estado de los jugadores (Escala de Borg)</h1>
+    <p class="subtexto">
+        Día seleccionado:
+        <strong th:text="${#temporals.format(sesionWizard.diaEntrenamiento, 'dd/MM/yyyy')}"></strong>
+        — Revisa el último registro de esfuerzo percibido antes de planificar la carga.
+    </p>
+
+    <form th:action="@{/entrenamientos/nuevo/estado-jugadores}" method="post">
+        <div class="form-cabecera">
+            <div class="campo-grupo">
+                <label for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" required>
+                    <option th:each="cat : ${categorias}"
+                            th:value="${cat}"
+                            th:text="${cat}"
+                            th:selected="${sesionWizard.categoria == cat}"></option>
+                </select>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="auxiliar">Auxiliar</label>
+                <input type="text" id="auxiliar" name="auxiliar" th:value="${sesionWizard.auxiliar}">
+            </div>
+
+            <div class="campo-grupo">
+                <label for="temporada">Temporada</label>
+                <input type="text"
+                       id="temporada"
+                       name="temporada"
+                       th:value="${sesionWizard.temporada}"
+                       placeholder="Auto (ej. 2026/2027)">
+            </div>
+        </div>
+
+        <table class="tabla-borg">
+            <thead>
+            <tr>
+                <th>Disponible</th>
+                <th>Dorsal</th>
+                <th>Jugador</th>
+                <th>Posición</th>
+                <th>Último Borg (0-10)</th>
+                <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><input type="checkbox" name="jugadoresDisponiblesIds" value="1" checked></td>
+                <td>1</td>
+                <td>Carlos Méndez</td>
+                <td>Portero</td>
+                <td>3</td>
+                <td><span class="badge borg-bajo">Óptimo</span></td>
+            </tr>
+            <tr>
+                <td><input type="checkbox" name="jugadoresDisponiblesIds" value="6" checked></td>
+                <td>6</td>
+                <td>Mateo Ríos</td>
+                <td>Mediocentro</td>
+                <td>6</td>
+                <td><span class="badge borg-medio">Carga media</span></td>
+            </tr>
+            <tr>
+                <td><input type="checkbox" name="jugadoresDisponiblesIds" value="9"></td>
+                <td>9</td>
+                <td>Lucas Fernández</td>
+                <td>Delantero</td>
+                <td>9</td>
+                <td><span class="badge borg-alto">Fatiga alta</span></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="acciones">
+            <a th:href="@{/hola}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primario">Continuar</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

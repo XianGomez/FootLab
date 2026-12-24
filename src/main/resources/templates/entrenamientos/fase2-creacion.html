@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Fase 2: Creación de sesión</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <link rel="stylesheet" th:href="@{/css/entrenamiento.css}">
+</head>
+<body>
+<div class="contenedor">
+    <nav class="pasos">
+        <a th:href="@{/entrenamientos/nuevo/estado-jugadores}" class="paso">1. Estado (Borg)</a>
+        <a th:href="@{/entrenamientos/nuevo/construccion}" class="paso activo">2. Creación de sesión</a>
+        <span class="paso">3. Ficha técnica</span>
+    </nav>
+
+    <h1>Construcción de la sesión</h1>
+    <p class="subtexto">
+        Selecciona las tareas para cada bloque. Puedes minimizar, cerrar o restaurar ventanas antes de pasar a la ficha técnica.
+    </p>
+
+    <form id="form-construccion" th:action="@{/entrenamientos/nuevo/construccion}" method="post">
+        <div class="restaurar-zona" id="barra-restaurar"></div>
+
+        <!-- Calentamiento -->
+        <section class="ventana" id="ventana-calentamiento" data-bloque="calentamiento">
+            <div class="ventana-header">
+                <div class="ventana-controles">
+                    <button type="button" class="btn-win" data-accion="min" title="Minimizar">_</button>
+                    <button type="button" class="btn-win" data-accion="cerrar" title="Cerrar">×</button>
+                </div>
+                <span>Calentamiento</span>
+                <label style="margin-left:auto; font-weight:600; font-size:13px; display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" name="incluirCalentamiento" value="true"
+                           th:checked="${sesionWizard.incluirCalentamiento}">
+                    Incluir en ficha
+                </label>
+            </div>
+            <div class="ventana-body">
+                <select name="calentamientoIds" multiple class="select-multiple" aria-label="Tareas de calentamiento">
+                    <option th:each="t : ${tareasDisponibles}"
+                            th:value="${t.id}"
+                            th:text="${t.titulo + ' (' + t.jugadores + ' jug. · ' + t.dificultad + ')'}"
+                            th:selected="${sesionWizard.calentamientoIds != null and #lists.contains(sesionWizard.calentamientoIds, t.id)}"></option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Parte principal -->
+        <section class="ventana" id="ventana-principal" data-bloque="principal">
+            <div class="ventana-header">
+                <div class="ventana-controles">
+                    <button type="button" class="btn-win" data-accion="min" title="Minimizar">_</button>
+                    <button type="button" class="btn-win" data-accion="cerrar" title="Cerrar">×</button>
+                </div>
+                <span>Parte principal</span>
+            </div>
+            <div class="ventana-body">
+                <div class="filtros-fila">
+                    <input type="search" id="filtro-principal" placeholder="Filtrar tareas por título...">
+                </div>
+                <select name="principalIds" id="select-principal" multiple class="select-multiple" aria-label="Tareas de parte principal">
+                    <option th:each="t : ${tareasDisponibles}"
+                            th:value="${t.id}"
+                            th:attr="data-titulo=${t.titulo}"
+                            th:text="${t.titulo + ' (' + t.jugadores + ' jug. · ' + t.dificultad + ')'}"
+                            th:selected="${sesionWizard.principalIds != null and #lists.contains(sesionWizard.principalIds, t.id)}"></option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Vuelta a la calma -->
+        <section class="ventana" id="ventana-calma" data-bloque="calma">
+            <div class="ventana-header">
+                <div class="ventana-controles">
+                    <button type="button" class="btn-win" data-accion="min" title="Minimizar">_</button>
+                    <button type="button" class="btn-win" data-accion="cerrar" title="Cerrar">×</button>
+                </div>
+                <span>Vuelta a la calma</span>
+                <label style="margin-left:auto; font-weight:600; font-size:13px; display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" name="incluirVueltaCalma" value="true"
+                           th:checked="${sesionWizard.incluirVueltaCalma}">
+                    Incluir en ficha
+                </label>
+            </div>
+            <div class="ventana-body">
+                <select name="vueltaCalmaIds" multiple class="select-multiple" aria-label="Tareas de vuelta a la calma">
+                    <option th:each="t : ${tareasDisponibles}"
+                            th:value="${t.id}"
+                            th:text="${t.titulo + ' (' + t.jugadores + ' jug. · ' + t.dificultad + ')'}"
+                            th:selected="${sesionWizard.vueltaCalmaIds != null and #lists.contains(sesionWizard.vueltaCalmaIds, t.id)}"></option>
+                </select>
+            </div>
+        </section>
+
+        <div class="acciones">
+            <a th:href="@{/entrenamientos/nuevo/estado-jugadores}" class="btn">Volver</a>
+            <div class="acciones-derecha">
+                <button type="submit" class="btn btn-primario">Ver ficha técnica</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const barra = document.getElementById('barra-restaurar');
+        const ventanas = Array.from(document.querySelectorAll('.ventana'));
+
+        function actualizarBarraRestaurar() {
+            barra.innerHTML = '';
+            for (let i = 0; i < ventanas.length; i++) {
+                const v = ventanas[i];
+                if (v.dataset.cerrada === 'true') {
+                    const titulo = v.querySelector('.ventana-header span').textContent;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn';
+                    btn.textContent = 'Restaurar ' + titulo;
+                    btn.addEventListener('click', function () {
+                        v.dataset.cerrada = 'false';
+                        v.style.display = '';
+                        actualizarBarraRestaurar();
+                    });
+                    barra.appendChild(btn);
+                }
+            }
+        }
+
+        for (let i = 0; i < ventanas.length; i++) {
+            const v = ventanas[i];
+            const body = v.querySelector('.ventana-body');
+            const btnMin = v.querySelector('[data-accion="min"]');
+            const btnCerrar = v.querySelector('[data-accion="cerrar"]');
+
+            if (btnMin && body) {
+                btnMin.addEventListener('click', function () {
+                    const oculto = body.style.display === 'none';
+                    body.style.display = oculto ? '' : 'none';
+                });
+            }
+
+            if (btnCerrar) {
+                btnCerrar.addEventListener('click', function () {
+                    v.dataset.cerrada = 'true';
+                    v.style.display = 'none';
+                    actualizarBarraRestaurar();
+                });
+            }
+        }
+
+        const filtro = document.getElementById('filtro-principal');
+        const selectPrincipal = document.getElementById('select-principal');
+        if (filtro && selectPrincipal) {
+            filtro.addEventListener('input', function () {
+                const q = filtro.value.trim().toLowerCase();
+                const opts = Array.from(selectPrincipal.options);
+                for (let i = 0; i < opts.length; i++) {
+                    const texto = (opts[i].dataset.titulo || opts[i].textContent || '').toLowerCase();
+                    opts[i].hidden = Boolean(q) && texto.indexOf(q) === -1;
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

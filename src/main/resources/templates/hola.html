@@ -1,21 +1,197 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Hola - FootLab</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Inicio</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <link rel="stylesheet" th:href="@{/css/hola.css}">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 </head>
 <body>
-    <h1>Has iniciado sesion correctamente!</h1>
-    <p>Usuario actual: <strong sec:authentication="name">usuario</strong></p>
-    <div sec:authorize="hasRole('ENTRENADOR')">
-        <p>Vista exclusiva entrenador</p>
+<div class="panel-container">
+    <header class="panel-header">
+        <div>
+            <h1>FootLab</h1>
+            <p th:if="${esEntrenador}">Calendario de sesiones del club</p>
+            <p th:unless="${esEntrenador}">Panel de inicio</p>
+        </div>
+        <div class="panel-actions">
+            <a th:if="${esEntrenador}" th:href="@{/entrenamientos/nuevo}" class="btn-entrar">Nueva sesión</a>
+            <a th:if="${esEntrenador}" th:href="@{/entrenador/tareas}" class="btn-crear-cuenta">Mi biblioteca</a>
+            <form th:action="@{/logout}" method="post" class="form-inline">
+                <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${mensaje}" class="alerta alerta-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+    <section class="panel-card" th:if="${esEntrenador}">
+        <div class="calendario-toolbar-info">
+            <h2>Calendario</h2>
+            <span class="calendario-hint">Clic en un día para crear sesión · Clic en una sesión para inspeccionar</span>
+        </div>
+        <div id="calendar"></div>
+    </section>
+</div>
+
+<!-- Side drawer / bottom sheet -->
+<div id="drawer-backdrop" class="drawer-backdrop" onclick="cerrarDrawer()"></div>
+<aside id="sesion-drawer" class="sesion-drawer" aria-hidden="true">
+    <div class="drawer-header">
+        <div>
+            <h2 id="drawer-titulo">Sesión</h2>
+            <div class="drawer-meta">
+                <span id="drawer-fecha"></span>
+                <span id="drawer-categoria" class="badge"></span>
+                <span id="drawer-conteo" class="badge"></span>
+            </div>
+        </div>
+        <button type="button" class="drawer-close" onclick="cerrarDrawer()" aria-label="Cerrar">×</button>
     </div>
-    <div sec:authorize="hasRole('JUGADOR')">
-        <p>Vista exlusiva jugador</p>
+
+    <div class="drawer-body">
+        <p id="drawer-notas" class="drawer-notas" style="display:none;"></p>
+
+        <ul id="drawer-tareas" class="drawer-tareas"></ul>
+        <p id="drawer-vacio" class="alerta" style="display:none; background:var(--surface-alt); border-color:var(--border); color:var(--slate-500);">
+            Esta sesión no tiene tareas asignadas.
+        </p>
+
+        <form id="form-duplicar" method="post" class="drawer-duplicar">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="date" name="fechaDestino" id="duplicar-fecha" required aria-label="Nueva fecha para duplicar">
+            <button type="submit" class="btn-crear-cuenta">Duplicar</button>
+        </form>
     </div>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Cerrar sesión</button>
-    </form>
+
+    <div class="drawer-footer">
+        <a id="btn-ver-ficha" href="#" class="btn-entrar">Ver ficha / PDF</a>
+        <button type="button" id="btn-abrir-eliminar" class="btn-denegar">Eliminar</button>
+    </div>
+</aside>
+
+<!-- Modal de confirmación para eliminar -->
+<div id="modal-eliminar" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-card">
+        <h3 id="modal-titulo">Eliminar sesión</h3>
+        <p id="modal-texto">¿Seguro que quieres eliminar esta sesión del calendario?</p>
+        <form id="form-eliminar" method="post" class="modal-acciones">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="button" class="btn-crear-cuenta" onclick="cerrarModalEliminar()">Cancelar</button>
+            <button type="submit" class="btn-denegar">Confirmar eliminación</button>
+        </form>
+    </div>
+</div>
+
+<script th:if="${esEntrenador}">
+    let sesionActualId = null;
+    let sesionActualTitulo = '';
+
+    function cerrarDrawer() {
+        document.getElementById('sesion-drawer').classList.remove('abierto');
+        document.getElementById('drawer-backdrop').classList.remove('abierto');
+        document.getElementById('sesion-drawer').setAttribute('aria-hidden', 'true');
+    }
+
+    function abrirModalEliminar() {
+        if (!sesionActualId) return;
+        document.getElementById('form-eliminar').action = '/entrenador/calendario/sesiones/' + sesionActualId + '/eliminar';
+        document.getElementById('modal-texto').textContent = 'Se eliminará "' + sesionActualTitulo + '" del calendario.';
+        document.getElementById('modal-eliminar').classList.add('abierto');
+    }
+
+    function cerrarModalEliminar() {
+        document.getElementById('modal-eliminar').classList.remove('abierto');
+    }
+
+    async function abrirDrawerSesion(id, fallbackStart) {
+        sesionActualId = id;
+        const response = await fetch('/entrenador/calendario/sesiones/' + encodeURIComponent(id) + '/detalle');
+        if (!response.ok) return;
+        const data = await response.json();
+
+        sesionActualTitulo = data.titulo || 'Sesión';
+        document.getElementById('drawer-titulo').textContent = sesionActualTitulo;
+        document.getElementById('drawer-fecha').textContent = data.fecha + (data.horaInicio ? ' · ' + data.horaInicio : '');
+        document.getElementById('drawer-categoria').textContent = data.categoria || '';
+        document.getElementById('drawer-conteo').textContent = (data.tareas ? data.tareas.length : 0) + ' tareas';
+
+        const notasEl = document.getElementById('drawer-notas');
+        if (data.notas) {
+            notasEl.textContent = data.notas;
+            notasEl.style.display = 'block';
+        } else {
+            notasEl.style.display = 'none';
+        }
+
+        const listaEl = document.getElementById('drawer-tareas');
+        const vacioEl = document.getElementById('drawer-vacio');
+        listaEl.innerHTML = '';
+
+        if (data.tareas && data.tareas.length > 0) {
+            vacioEl.style.display = 'none';
+            for (let i = 0; i < data.tareas.length; i++) {
+                const t = data.tareas[i];
+                const li = document.createElement('li');
+                li.className = 'drawer-tarea-item';
+                li.innerHTML = '<div><strong></strong><small></small></div><span class="badge"></span>';
+                li.querySelector('strong').textContent = t.titulo;
+                li.querySelector('small').textContent = t.jugadores + ' jug.';
+                li.querySelector('.badge').textContent = t.dificultad || '-';
+                listaEl.appendChild(li);
+            }
+        } else {
+            vacioEl.style.display = 'block';
+        }
+
+        document.getElementById('duplicar-fecha').value = fallbackStart || data.fecha || '';
+        document.getElementById('form-duplicar').action = '/entrenador/calendario/sesiones/' + id + '/duplicar';
+        document.getElementById('btn-ver-ficha').href = '/entrenador/calendario/sesiones/' + id;
+
+        document.getElementById('sesion-drawer').classList.add('abierto');
+        document.getElementById('drawer-backdrop').classList.add('abierto');
+        document.getElementById('sesion-drawer').setAttribute('aria-hidden', 'false');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('btn-abrir-eliminar').addEventListener('click', abrirModalEliminar);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                cerrarModalEliminar();
+                cerrarDrawer();
+            }
+        });
+
+        const calendarEl = document.getElementById('calendar');
+        if (!calendarEl) return;
+
+        const esMovil = window.innerWidth < 768;
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: esMovil ? 'listWeek' : 'dayGridMonth',
+            locale: 'es',
+            firstDay: 1,
+            height: 'auto',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: esMovil ? 'listWeek,dayGridMonth' : 'dayGridMonth,timeGridWeek,listWeek'
+            },
+            events: '/entrenador/calendario/eventos',
+            dateClick: function (info) {
+                window.location.href = '/entrenamientos/nuevo?fecha=' + encodeURIComponent(info.dateStr.slice(0, 10));
+            },
+            eventClick: function (info) {
+                if (info.event.id) {
+                    abrirDrawerSesion(info.event.id, info.event.startStr ? info.event.startStr.slice(0, 10) : '');
+                }
+            }
+        });
+
+        calendar.render();
+    });
+</script>
 </body>
 </html>
