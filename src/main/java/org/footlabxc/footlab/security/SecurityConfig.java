@@ -24,7 +24,7 @@ public class SecurityConfig {
             http.authorizeHttpRequests(auth -> auth
                     .requestMatchers("/login", "/register", "/css/**", "/js/**").permitAll()
                     .requestMatchers("/entrenador/**").hasRole("ENTRENADOR")
-                    .requestMatchers("/jugador/**").hasRole("JUGADOR")
+                    .requestMatchers("/jugador", "/jugador/**").hasRole("JUGADOR")
                     .requestMatchers("/admin/**").hasRole("ADMIN")
                     .requestMatchers("/hola").hasAnyRole("ENTRENADOR", "JUGADOR", "ADMIN")
                     .requestMatchers("/entrenamientos/**").hasRole("ENTRENADOR")
@@ -65,11 +65,15 @@ public class SecurityConfig {
                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
             boolean esEntrenador = authentication.getAuthorities().stream()
                     .anyMatch(a -> a.getAuthority().equals("ROLE_ENTRENADOR"));
+            boolean esJugador = authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_JUGADOR"));
 
             if (esAdmin) {
                 response.sendRedirect("/admin/panel");
             } else if (esEntrenador) {
                 response.sendRedirect("/hola");
+            } else if (esJugador) {
+                response.sendRedirect("/jugador");
             } else {
                 response.sendRedirect("/hola");
             }
