@@ -19,4 +19,6 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
     List<Tarea> findByCreadorId(Long creadorId);
 
     List<Tarea> findByPublicadaTrue();
+
+    List<Tarea> findByCreadorIdOrderByIdDesc(Long id);
 }

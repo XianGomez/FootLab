@@ -1,25 +1,34 @@
 package org.footlabxc.footlab.controller;
 
+import org.footlabxc.footlab.model.TareaLoteForm;
+import org.footlabxc.footlab.model.TareaPdfDraft;
 import org.footlabxc.footlab.model.Dificultad;
 import org.footlabxc.footlab.model.Tarea;
 import org.footlabxc.footlab.model.Usuario;
 import org.footlabxc.footlab.repository.TareaRepository;
 import org.footlabxc.footlab.repository.UsuarioRepository;
+import org.footlabxc.footlab.service.TareaPdfImportService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/entrenador/tareas")
@@ -27,116 +36,284 @@ public class TareaController {
 
     private final TareaRepository tareaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final TareaPdfImportService tareaPdfImportService;
 
-    public TareaController(TareaRepository tareaRepository, UsuarioRepository usuarioRepository) {
+    public TareaController(TareaRepository tareaRepository,
+                           UsuarioRepository usuarioRepository,
+                           TareaPdfImportService tareaPdfImportService) {
         this.tareaRepository = tareaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.tareaPdfImportService = tareaPdfImportService;
     }
 
     @GetMapping
-    public String miBiblioteca(Authentication auth, Model model) {
-        Usuario entrenador = usuarioRepository.findByUsername(auth.getName()).orElse(null);
-        List<Tarea> misTareas = List.of();
-        if (entrenador != null) {
-            misTareas = tareaRepository.findByCreadorId(entrenador.getId());
-        }
-
-        model.addAttribute("tareas", misTareas);
-        model.addAttribute("dificultades", Dificultad.values());
+    public String biblioteca(Authentication auth, Model model) {
+        Usuario entrenador = obtenerUsuarioActual(auth);
+        List<Tarea> tareas = tareaRepository.findByCreadorIdOrderByIdDesc(entrenador.getId());
+        model.addAttribute("tareas", tareas);
         return "entrenador/tareas";
     }
 
     @GetMapping("/nueva")
-    public String nueva(Model model) {
+    public String nuevaTarea(Model model) {
+        model.addAttribute("tarea", new Tarea());
         model.addAttribute("dificultades", Dificultad.values());
         return "entrenador/tarea-nueva";
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public String crear(@RequestParam String titulo,
-                        @RequestParam int jugadores,
-                        @RequestParam String objectivos,
-                        @RequestParam String descripcion,
-                        @RequestParam Dificultad dificultad,
-                        @RequestParam(value = "imagen", required = false) MultipartFile imagen,
-                        Authentication auth,
-                        RedirectAttributes redirectAttributes) {
-        Usuario creador = usuarioRepository.findByUsername(auth.getName()).orElse(null);
-        if (creador == null) {
-            redirectAttributes.addFlashAttribute("error", "Usuario no encontrado.");
-            return "redirect:/entrenador/tareas/nueva";
-        }
-
-        Tarea tarea = new Tarea();
-        tarea.setTitulo(titulo.trim());
-        tarea.setJugadores(jugadores);
-        tarea.setObjectivos(objectivos.trim());
-        tarea.setDescripcion(descripcion.trim());
-        tarea.setDificultad(dificultad);
+    @Transactional
+    public String crearTarea(@ModelAttribute("tarea") Tarea tarea,
+                             @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
+                             Authentication auth,
+                             RedirectAttributes redirectAttributes) throws IOException {
+        Usuario creador = obtenerUsuarioActual(auth);
         tarea.setCreador(creador);
         tarea.setPublicada(false);
 
-        if (imagen != null && !imagen.isEmpty()) {
-            String contentType = imagen.getContentType();
-            if (contentType == null || !contentType.startsWith("image/")) {
-                redirectAttributes.addFlashAttribute("error", "El archivo debe ser una imagen.");
-                return "redirect:/entrenador/tareas/nueva";
-            }
-            try {
-                tarea.setImagen(imagen.getBytes());
-                tarea.setImagenContentType(contentType);
-            } catch (IOException ex) {
-                redirectAttributes.addFlashAttribute("error", "No se pudo leer la imagen.");
-                return "redirect:/entrenador/tareas/nueva";
-            }
+        if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
+            tarea.setImagen(imagenArchivo.getBytes());
+            tarea.setImagenContentType(imagenArchivo.getContentType());
         }
 
         tareaRepository.save(tarea);
-        redirectAttributes.addFlashAttribute("mensaje", "Tarea guardada en tu biblioteca privada.");
+        redirectAttributes.addFlashAttribute("mensaje", "Tarea guardada en tu biblioteca.");
+        return "redirect:/entrenador/tareas";
+    }
+
+    @GetMapping("/{id}/editar")
+    public String editarTarea(@PathVariable("id") Long id, Authentication auth, Model model) {
+        Usuario entrenador = obtenerUsuarioActual(auth);
+        Tarea tarea = tareaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+
+        if (!tarea.getCreador().getId().equals(entrenador.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para editar esta tarea");
+        }
+
+        model.addAttribute("tarea", tarea);
+        model.addAttribute("dificultades", Dificultad.values());
+        return "entrenador/tarea-nueva";
+    }
+
+    @PostMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public String actualizarTarea(@PathVariable("id") Long id,
+                                  @ModelAttribute("tarea") Tarea formTarea,
+                                  @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
+                                  Authentication auth,
+                                  RedirectAttributes redirectAttributes) throws IOException {
+        Usuario entrenador = obtenerUsuarioActual(auth);
+        Tarea tarea = tareaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+
+        if (!tarea.getCreador().getId().equals(entrenador.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para editar esta tarea");
+        }
+
+        tarea.setTitulo(formTarea.getTitulo());
+        tarea.setJugadores(formTarea.getJugadores());
+        tarea.setDificultad(formTarea.getDificultad());
+        tarea.setObjectivos(formTarea.getObjectivos());
+        tarea.setDescripcion(formTarea.getDescripcion());
+
+        if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
+            tarea.setImagen(imagenArchivo.getBytes());
+            tarea.setImagenContentType(imagenArchivo.getContentType());
+        }
+
+        tareaRepository.save(tarea);
+        redirectAttributes.addFlashAttribute("mensaje", "Tarea actualizada.");
         return "redirect:/entrenador/tareas";
     }
 
     @PostMapping("/{id}/eliminar")
-    public String eliminar(@PathVariable Long id,
-                           Authentication auth,
-                           RedirectAttributes redirectAttributes) {
-        Usuario entrenador = usuarioRepository.findByUsername(auth.getName()).orElse(null);
-        Tarea tarea = tareaRepository.findById(id).orElse(null);
+    @Transactional
+    public String eliminarTarea(@PathVariable("id") Long id,
+                                Authentication auth,
+                                RedirectAttributes redirectAttributes) {
+        Usuario entrenador = obtenerUsuarioActual(auth);
+        Tarea tarea = tareaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
 
-        if (tarea == null) {
-            redirectAttributes.addFlashAttribute("error", "La tarea no existe.");
-            return "redirect:/entrenador/tareas";
-        }
-
-        if (entrenador == null || tarea.getCreador() == null
-                || !tarea.getCreador().getId().equals(entrenador.getId())) {
-            redirectAttributes.addFlashAttribute("error", "No puedes eliminar una tarea que no es tuya.");
-            return "redirect:/entrenador/tareas";
+        if (!tarea.getCreador().getId().equals(entrenador.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para eliminar esta tarea");
         }
 
         tareaRepository.delete(tarea);
-        redirectAttributes.addFlashAttribute("mensaje", "Tarea eliminada de tu biblioteca privada.");
+        redirectAttributes.addFlashAttribute("mensaje", "Tarea eliminada.");
         return "redirect:/entrenador/tareas";
     }
 
     @GetMapping("/{id}/imagen")
-    public ResponseEntity<byte[]> verImagen(@PathVariable Long id, Authentication auth) {
-        Usuario entrenador = usuarioRepository.findByUsername(auth.getName()).orElse(null);
-        Tarea tarea = tareaRepository.findById(id).orElse(null);
+    public ResponseEntity<byte[]> imagenTarea(@PathVariable("id") Long id) {
+        Tarea tarea = tareaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
 
-        if (tarea == null || entrenador == null || tarea.getCreador() == null
-                || !tarea.getCreador().getId().equals(entrenador.getId())
-                || tarea.getImagen() == null || tarea.getImagen().length == 0) {
+        if (tarea.getImagen() == null || tarea.getImagen().length == 0) {
             return ResponseEntity.notFound().build();
         }
 
-        String contentType = tarea.getImagenContentType();
-        MediaType mediaType = (contentType != null && !contentType.isBlank())
-                ? MediaType.parseMediaType(contentType)
-                : MediaType.APPLICATION_OCTET_STREAM;
+        MediaType mediaType = MediaType.IMAGE_PNG;
+        if (tarea.getImagenContentType() != null && !tarea.getImagenContentType().isBlank()) {
+            mediaType = MediaType.parseMediaType(tarea.getImagenContentType());
+        }
 
         return ResponseEntity.ok()
                 .contentType(mediaType)
                 .body(tarea.getImagen());
+    }
+
+    @GetMapping("/importar-pdf")
+    public String mostrarImportarPdf(Model model) {
+        model.addAttribute("dificultades", Dificultad.values());
+        model.addAttribute("loteForm", new TareaLoteForm());
+        return "entrenador/tarea-importar-pdf";
+    }
+
+    @PostMapping(value = "/importar-pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public String procesarImportarPdf(@RequestParam("pdf") MultipartFile pdf,
+                                      Model model) {
+        model.addAttribute("dificultades", Dificultad.values());
+        TareaLoteForm loteForm = new TareaLoteForm();
+
+        if (pdf == null || pdf.isEmpty()) {
+            model.addAttribute("error", "Selecciona un archivo PDF antes de analizar.");
+            model.addAttribute("loteForm", loteForm);
+            return "entrenador/tarea-importar-pdf";
+        }
+
+        String filename = pdf.getOriginalFilename() != null
+                ? pdf.getOriginalFilename().toLowerCase(Locale.ROOT)
+                : "";
+        String contentType = pdf.getContentType();
+        boolean esPdf = "application/pdf".equalsIgnoreCase(contentType) || filename.endsWith(".pdf");
+        if (!esPdf) {
+            model.addAttribute("error", "El archivo debe ser un PDF válido.");
+            model.addAttribute("loteForm", loteForm);
+            return "entrenador/tarea-importar-pdf";
+        }
+
+        try {
+            TareaPdfImportService.ResultadoAnalisis analisis = tareaPdfImportService.extraerBorradoresConImagenes(pdf);
+            List<TareaPdfDraft> borradores = analisis.borradores();
+            List<TareaLoteForm.Item> items = new ArrayList<>();
+
+            for (int i = 0; i < borradores.size(); i++) {
+                TareaPdfDraft d = borradores.get(i);
+                TareaLoteForm.Item item = new TareaLoteForm.Item();
+                item.setSeleccionar(true);
+                item.setPaginaOrigen(d.paginaOrigen());
+                item.setTitulo(d.titulo());
+                item.setJugadores(d.jugadores());
+                item.setDificultad(d.dificultad());
+                item.setObjectivos(d.objectivos());
+                item.setDescripcion(d.descripcion());
+                items.add(item);
+            }
+
+            loteForm.setImportId(analisis.importId());
+            loteForm.setItems(items);
+            model.addAttribute("loteForm", loteForm);
+            model.addAttribute("mensaje", "Se detectaron " + items.size() + " tareas con su imagen. Revísalas e impórtalas.");
+            if (analisis.aviso() != null && !analisis.aviso().isBlank()) {
+                model.addAttribute("aviso", analisis.aviso());
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            String detalle = (ex.getCause() != null && ex.getCause().getMessage() != null)
+                    ? ex.getCause().getMessage()
+                    : ex.getMessage();
+            model.addAttribute("loteForm", loteForm);
+            model.addAttribute("error", "No se pudo analizar el PDF con IA: " + detalle);
+        }
+
+        return "entrenador/tarea-importar-pdf";
+    }
+
+    @GetMapping("/importar-pdf/imagen/{importId}/{pagina}")
+    public ResponseEntity<byte[]> previsualizarImagenPdf(@PathVariable("importId") String importId,
+                                                         @PathVariable("pagina") int pagina,
+                                                         @RequestParam(value = "indice", defaultValue = "0") int indice) {
+        byte[] imagen = tareaPdfImportService.obtenerImagenTarea(importId, pagina, indice);
+        if (imagen == null || imagen.length == 0) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .body(imagen);
+    }
+
+    @PostMapping("/importar-pdf/guardar-lote")
+    @Transactional
+    public String guardarLotePdf(@ModelAttribute("loteForm") TareaLoteForm loteForm,
+                                 Authentication auth,
+                                 RedirectAttributes redirectAttributes) {
+        Usuario creador = obtenerUsuarioActual(auth);
+
+        if (loteForm == null || loteForm.getItems() == null || loteForm.getItems().isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "No hay tareas para importar.");
+            return "redirect:/entrenador/tareas/importar-pdf";
+        }
+
+        String importId = loteForm.getImportId();
+        int guardadas = 0;
+        List<TareaLoteForm.Item> items = loteForm.getItems();
+
+        for (int i = 0; i < items.size(); i++) {
+            TareaLoteForm.Item item = items.get(i);
+            if (!item.isSeleccionar()) {
+                continue;
+            }
+
+            String titulo = item.getTitulo() != null ? item.getTitulo().trim() : "";
+            String descripcion = item.getDescripcion() != null ? item.getDescripcion().trim() : "";
+            if (titulo.isEmpty() || descripcion.isEmpty()) {
+                continue;
+            }
+
+            int jugadores = item.getJugadores();
+            if (jugadores < 1) {
+                jugadores = 1;
+            } else if (jugadores > 40) {
+                jugadores = 40;
+            }
+
+            Tarea tarea = new Tarea();
+            tarea.setTitulo(titulo);
+            tarea.setJugadores(jugadores);
+            tarea.setDificultad(item.getDificultad() != null ? item.getDificultad() : Dificultad.MEDIO);
+            tarea.setObjectivos(item.getObjectivos() != null ? item.getObjectivos().trim() : "");
+            tarea.setDescripcion(descripcion);
+            tarea.setCreador(creador);
+            tarea.setPublicada(false);
+
+            byte[] imagenBytes = tareaPdfImportService.obtenerImagenPagina(importId, item.getPaginaOrigen());
+            if (imagenBytes != null && imagenBytes.length > 0) {
+                tarea.setImagen(imagenBytes);
+                tarea.setImagenContentType("image/png");
+            }
+
+            tareaRepository.save(tarea);
+            guardadas++;
+        }
+
+        tareaPdfImportService.limpiarImportacion(importId);
+
+        if (guardadas == 0) {
+            redirectAttributes.addFlashAttribute("error", "No se guardó ninguna tarea (revisa la selección y los campos obligatorios).");
+            return "redirect:/entrenador/tareas/importar-pdf";
+        }
+
+        redirectAttributes.addFlashAttribute("mensaje", "Se importaron " + guardadas + " tareas con su imagen a tu biblioteca.");
+        return "redirect:/entrenador/tareas";
+    }
+
+    private Usuario obtenerUsuarioActual(Authentication auth) {
+        if (auth == null || auth.getName() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesión no válida");
+        }
+        return usuarioRepository.findByUsername(auth.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no encontrado"));
     }
 }
