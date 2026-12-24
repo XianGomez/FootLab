@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FootLab - Vista Jugador</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        section { border: 1px solid #000; padding: 15px; margin-bottom: 15px; }
+        input, select, textarea, button { margin-bottom: 8px; padding: 5px; }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/jugador.css}">
+</head>
+<body>
+
+<h1>FootLab - Panel del Jugador</h1>
+<form th:action="@{/logout}" method="post"><button type="submit">Cerrar sesión</button></form>
+<p th:if="${mensaje}" th:text="${mensaje}" role="status"></p>
+<p th:if="${error}" th:text="${error}" role="alert"></p>
+
+<section>
+    <h2>1. Registro ANTES del entrenamiento</h2>
+    <form th:action="@{/jugador/registro}" method="post">
+        <input type="hidden" name="momento" value="PRE">
+        <label>¿Cómo te encuentras físicamente?</label><br>
+        <select name="estadoFisico" required>
+            <option>Muy bien</option>
+            <option>Bien</option>
+            <option>Normal</option>
+            <option>Cansado</option>
+            <option>Con molestias</option>
+        </select><br>
+
+        <label>¿Cómo te encuentras anímicamente?</label><br>
+        <select name="estadoAnimico" required>
+            <option>Muy motivado</option>
+            <option>Bien</option>
+            <option>Normal</option>
+            <option>Bajo de ánimo</option>
+        </select><br>
+
+        <label>Comentario para el entrenador:</label><br>
+        <textarea name="comentario" maxlength="1000" rows="2" cols="40" placeholder="Opcional..."></textarea><br>
+
+        <button type="submit">Enviar registro pre-entreno</button>
+    </form>
+</section>
+
+<section>
+    <h2>2. Registro DESPUÉS del entrenamiento</h2>
+    <form th:action="@{/jugador/registro}" method="post">
+        <input type="hidden" name="momento" value="POST">
+        <label>¿Cómo acabaste físicamente?</label><br>
+        <select name="estadoFisico" required>
+            <option>Bien</option>
+            <option>Normal</option>
+            <option>Cansado</option>
+            <option>Muy cansado</option>
+            <option>Con molestias</option>
+        </select><br>
+
+        <label>¿Cómo acabaste anímicamente?</label><br>
+        <select name="estadoAnimico" required>
+            <option>Contento</option>
+            <option>Normal</option>
+            <option>Estresado / Frustrado</option>
+        </select><br>
+
+        <label>Escala de Borg (percepción del esfuerzo, del 0 al 10):</label><br>
+        <input type="number" name="borg" min="0" max="10" value="5" required><br>
+
+        <label>Comentario final:</label><br>
+        <textarea name="comentario" maxlength="1000" rows="2" cols="40" placeholder="Opcional..."></textarea><br>
+
+        <button type="submit">Enviar registro post-entreno</button>
+    </form>
+</section>
+
+</body>
+</html>
