@@ -7,10 +7,14 @@ import org.footlabxc.footlab.repository.TareaRepository;
 import org.footlabxc.footlab.repository.UsuarioRepository;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -42,6 +46,12 @@ public class TareaController {
         return "entrenador/tareas";
     }
 
+    @GetMapping("/nueva")
+    public String nueva(Model model) {
+        model.addAttribute("dificultades", Dificultad.values());
+        return "entrenador/tarea-nueva";
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String crear(@RequestParam String titulo,
                         @RequestParam int jugadores,
@@ -54,7 +64,7 @@ public class TareaController {
         Usuario creador = usuarioRepository.findByUsername(auth.getName()).orElse(null);
         if (creador == null) {
             redirectAttributes.addFlashAttribute("error", "Usuario no encontrado.");
-            return "redirect:/entrenador/tareas";
+            return "redirect:/entrenador/tareas/nueva";
         }
 
         Tarea tarea = new Tarea();
@@ -70,19 +80,42 @@ public class TareaController {
             String contentType = imagen.getContentType();
             if (contentType == null || !contentType.startsWith("image/")) {
                 redirectAttributes.addFlashAttribute("error", "El archivo debe ser una imagen.");
-                return "redirect:/entrenador/tareas";
+                return "redirect:/entrenador/tareas/nueva";
             }
             try {
                 tarea.setImagen(imagen.getBytes());
                 tarea.setImagenContentType(contentType);
             } catch (IOException ex) {
                 redirectAttributes.addFlashAttribute("error", "No se pudo leer la imagen.");
-                return "redirect:/entrenador/tareas";
+                return "redirect:/entrenador/tareas/nueva";
             }
         }
 
         tareaRepository.save(tarea);
         redirectAttributes.addFlashAttribute("mensaje", "Tarea guardada en tu biblioteca privada.");
+        return "redirect:/entrenador/tareas";
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(@PathVariable Long id,
+                           Authentication auth,
+                           RedirectAttributes redirectAttributes) {
+        Usuario entrenador = usuarioRepository.findByUsername(auth.getName()).orElse(null);
+        Tarea tarea = tareaRepository.findById(id).orElse(null);
+
+        if (tarea == null) {
+            redirectAttributes.addFlashAttribute("error", "La tarea no existe.");
+            return "redirect:/entrenador/tareas";
+        }
+
+        if (entrenador == null || tarea.getCreador() == null
+                || !tarea.getCreador().getId().equals(entrenador.getId())) {
+            redirectAttributes.addFlashAttribute("error", "No puedes eliminar una tarea que no es tuya.");
+            return "redirect:/entrenador/tareas";
+        }
+
+        tareaRepository.delete(tarea);
+        redirectAttributes.addFlashAttribute("mensaje", "Tarea eliminada de tu biblioteca privada.");
         return "redirect:/entrenador/tareas";
     }
 

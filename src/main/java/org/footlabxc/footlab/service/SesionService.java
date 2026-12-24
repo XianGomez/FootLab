@@ -47,6 +47,20 @@ public class SesionService {
         return resultado;
     }
 
+    @Transactional(readOnly = true)
+    public Sesion obtenerSesionDelClub(Long sesionId, Long clubId) {
+        Sesion sesion = sesionRepository.findById(sesionId)
+                .orElseThrow(() -> new IllegalArgumentException("Sesion no encontrada"));
+
+        Club clubSesion = sesion.getDiaEntrenamiento().getClub();
+        if (clubSesion == null || !clubSesion.getId().equals(clubId)) {
+            throw new SecurityException("La sesion no pertenece a tu club");
+        }
+
+        sesion.getTareas().size();
+        return sesion;
+    }
+
     @Transactional
     public Sesion crearSesionEnFecha(Club club,
                                      Usuario entrenador,
@@ -72,6 +86,33 @@ public class SesionService {
         sesion.setHoraInicio(horaInicio);
         sesion.setNotas(notas);
         return sesionRepository.save(sesion);
+    }
+
+    @Transactional
+    public Sesion duplicarSesionEnFecha(Long sesionId, Long clubId, Usuario entrenador, LocalDate fechaDestino) {
+        Sesion origen = obtenerSesionDelClub(sesionId, clubId);
+        Sesion copia = crearSesionEnFecha(
+                origen.getDiaEntrenamiento().getClub(),
+                entrenador,
+                fechaDestino,
+                origen.getHoraInicio(),
+                origen.getDiaEntrenamiento().getCategoria(),
+                origen.getTitulo() + " (copia)",
+                origen.getNotas()
+        );
+
+        List<Tarea> tareasOrigen = origen.getTareas();
+        for (int i = 0; i < tareasOrigen.size(); i++) {
+            copia.addTarea(tareasOrigen.get(i));
+        }
+
+        return sesionRepository.save(copia);
+    }
+
+    @Transactional
+    public void eliminarSesion(Long sesionId, Long clubId) {
+        Sesion sesion = obtenerSesionDelClub(sesionId, clubId);
+        sesionRepository.delete(sesion);
     }
 
     @Transactional

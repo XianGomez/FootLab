@@ -7,7 +7,7 @@
 :root {
     --teal: #0f766e;
     --teal-dark: #115e59;
-    --teal-soft: rgba(15, 118, 110, 0.15);
+    --teal-soft: rgba(15, 118, 110, 0.14);
     --navy: #0f172a;
     --navy-hover: #1e293b;
     --slate-900: #1e293b;
@@ -32,12 +32,12 @@ body {
     color: var(--slate-900);
     margin: 0;
     min-height: 100vh;
-    padding: 28px 20px 48px;
+    padding: 24px 20px 48px;
 }
 
 .panel-container {
     width: 100%;
-    max-width: 1080px;
+    max-width: 1240px;
     margin: 0 auto;
 }
 
@@ -47,14 +47,14 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 .panel-header h1 {
     color: var(--teal);
-    font-size: 32px;
-    margin: 0 0 4px 0;
-    letter-spacing: -0.5px;
+    font-size: 30px;
+    margin: 0 0 2px 0;
+    letter-spacing: -0.02em;
 }
 
 .panel-header p {
@@ -65,6 +65,7 @@ body {
 
 .panel-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
 }
@@ -79,7 +80,7 @@ body {
     border-radius: 10px;
     font-size: 14px;
     font-weight: 600;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     border: 1px solid transparent;
 }
 
@@ -105,10 +106,10 @@ body {
 .panel-card {
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-top: 5px solid var(--teal);
-    border-radius: 12px;
-    padding: 24px 26px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    border-top: 4px solid var(--teal);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
     margin-bottom: 22px;
 }
 
@@ -158,20 +159,23 @@ select.club-select:focus {
     box-shadow: 0 0 0 3px var(--teal-soft);
 }
 
-/* Botones alineados con el login/registro */
 .btn-entrar {
-    display: block;
-    width: 100%;
-    padding: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
     background-color: var(--navy);
     color: #ffffff;
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    min-height: 40px;
+    transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
 .btn-entrar:hover {
@@ -183,25 +187,27 @@ select.club-select:focus {
 }
 
 .btn-crear-cuenta {
-    display: inline-block;
-    text-align: center;
-    padding: 10px 14px;
-    background-color: var(--bg-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    background-color: var(--surface);
     color: var(--slate-700);
-    border: 2px solid var(--border);
-    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.2s ease;
+    min-height: 40px;
+    transition: all 0.15s ease;
 }
 
 .btn-crear-cuenta:hover {
     border-color: var(--teal);
     color: var(--teal);
-    background-color: var(--surface);
+    background-color: var(--surface-alt);
 }
 
 .btn-crear-cuenta:active {
@@ -209,17 +215,20 @@ select.club-select:focus {
 }
 
 .btn-aprobar {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 8px 14px;
     background-color: var(--teal);
     color: #ffffff;
-    border: 2px solid var(--teal);
-    border-radius: 8px;
+    border: 1.5px solid var(--teal);
+    border-radius: 9px;
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    min-height: 38px;
+    transition: all 0.15s ease;
 }
 
 .btn-aprobar:hover {
@@ -227,31 +236,26 @@ select.club-select:focus {
     border-color: var(--teal-dark);
 }
 
-.btn-aprobar:active {
-    transform: scale(0.98);
-}
-
 .btn-denegar {
-    display: inline-block;
-    padding: 8px 14px;
-    background-color: var(--surface-alt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    background-color: var(--surface);
     color: var(--danger-text);
-    border: 2px solid #fca5a5;
-    border-radius: 8px;
+    border: 1.5px solid #fca5a5;
+    border-radius: 9px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    min-height: 40px;
+    transition: all 0.15s ease;
 }
 
 .btn-denegar:hover {
     background-color: var(--danger-bg);
     border-color: #ef4444;
-}
-
-.btn-denegar:active {
-    transform: scale(0.98);
 }
 
 .tabla-wrap {
@@ -305,10 +309,11 @@ tbody tr:hover {
 }
 
 .badge {
-    display: inline-block;
-    padding: 3px 9px;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     background-color: var(--bg-muted);
     color: var(--slate-700);
@@ -326,8 +331,71 @@ tbody tr:hover {
     border: 1px dashed var(--border);
 }
 
+/* Modal de confirmación para acciones destructivas */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+}
+
+.modal-backdrop.abierto {
+    display: flex;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+}
+
+.modal-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    color: var(--slate-900);
+}
+
+.modal-card p {
+    margin: 0 0 18px 0;
+    font-size: 14px;
+    color: var(--slate-600);
+    line-height: 1.45;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
 @media (max-width: 860px) {
     .panel-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    body {
+        background: #ffffff;
+        padding: 0;
+    }
+
+    .panel-header,
+    .no-print {
+        display: none !important;
+    }
+
+    .panel-card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
     }
 }
