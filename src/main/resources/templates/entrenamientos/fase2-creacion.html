@@ -60,12 +60,12 @@
                 <div class="filtros-fila">
                     <input type="search" id="filtro-principal" placeholder="Filtrar tareas por título...">
                 </div>
-                <select name="principalIds" id="select-principal" multiple class="select-multiple" aria-label="Tareas de parte principal">
+                <select name="partePrincipalIds" id="select-principal" multiple class="select-multiple" aria-label="Tareas de parte principal">
                     <option th:each="t : ${tareasDisponibles}"
                             th:value="${t.id}"
                             th:attr="data-titulo=${t.titulo}"
                             th:text="${t.titulo + ' (' + t.jugadores + ' jug. · ' + t.dificultad + ')'}"
-                            th:selected="${sesionWizard.principalIds != null and #lists.contains(sesionWizard.principalIds, t.id)}"></option>
+                            th:selected="${sesionWizard.partePrincipalIds != null and #lists.contains(sesionWizard.partePrincipalIds, t.id)}"></option>
                 </select>
             </div>
         </section>
