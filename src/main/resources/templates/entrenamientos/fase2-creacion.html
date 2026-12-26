@@ -28,22 +28,51 @@
             <div class="ventana-header">
                 <div class="ventana-controles">
                     <button type="button" class="btn-win" data-accion="min" title="Minimizar">_</button>
-                    <button type="button" class="btn-win" data-accion="cerrar" title="Cerrar">×</button>
+                    <button type="button" class="btn-win cerrar" data-accion="cerrar" title="Cerrar">×</button>
                 </div>
                 <span>Calentamiento</span>
-                <label style="margin-left:auto; font-weight:600; font-size:13px; display:flex; align-items:center; gap:6px;">
+                <span class="contador-sel" data-contador="calentamiento">0 seleccionadas</span>
+                <label class="toggle-incluir">
                     <input type="checkbox" name="incluirCalentamiento" value="true"
                            th:checked="${sesionWizard.incluirCalentamiento}">
                     Incluir en ficha
                 </label>
             </div>
             <div class="ventana-body">
-                <select name="calentamientoIds" multiple class="select-multiple" aria-label="Tareas de calentamiento">
-                    <option th:each="t : ${tareasDisponibles}"
-                            th:value="${t.id}"
-                            th:text="${t.titulo + ' (' + t.jugadores + ' jug. · ' + t.dificultad + ')'}"
-                            th:selected="${sesionWizard.calentamientoIds != null and #lists.contains(sesionWizard.calentamientoIds, t.id)}"></option>
-                </select>
+                <div class="filtros-fila">
+                    <input type="search"
+                           class="input-buscador"
+                           data-grid="grid-calentamiento"
+                           placeholder="Buscar por título u objetivos...">
+                </div>
+                <div class="tareas-grid" id="grid-calentamiento">
+                    <label class="tarea-card"
+                           th:each="t : ${tareasDisponibles}"
+                           th:attr="data-titulo=${t.titulo}, data-objetivos=${t.objectivos}">
+                        <input type="checkbox"
+                               name="calentamientoIds"
+                               th:value="${t.id}"
+                               th:checked="${sesionWizard.calentamientoIds != null and #lists.contains(sesionWizard.calentamientoIds, t.id)}"
+                               class="tarea-check">
+                        <div class="tarea-card-body">
+                            <div class="tarea-thumb">
+                                <img th:if="${t.imagenContentType != null and !#strings.isEmpty(t.imagenContentType)}"
+                                     th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                                     alt="Gráfico" loading="lazy" decoding="async">
+                                <span th:unless="${t.imagenContentType != null and !#strings.isEmpty(t.imagenContentType)}">Sin gráfico</span>
+                            </div>
+                            <div class="tarea-info">
+                                <strong class="tarea-titulo" th:text="${t.titulo}"></strong>
+                                <p class="tarea-objetivos" th:if="${t.objectivos != null and !t.objectivos.isEmpty()}"
+                                   th:text="${t.objectivos}"></p>
+                                <div class="tarea-meta-badges">
+                                    <span class="badge" th:text="${t.jugadores + ' jug.'}"></span>
+                                    <span class="badge badge-sec" th:text="${t.dificultad}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </label>
+                </div>
             </div>
         </section>
 
@@ -52,21 +81,46 @@
             <div class="ventana-header">
                 <div class="ventana-controles">
                     <button type="button" class="btn-win" data-accion="min" title="Minimizar">_</button>
-                    <button type="button" class="btn-win" data-accion="cerrar" title="Cerrar">×</button>
+                    <button type="button" class="btn-win cerrar" data-accion="cerrar" title="Cerrar">×</button>
                 </div>
                 <span>Parte principal</span>
+                <span class="contador-sel" data-contador="principal">0 seleccionadas</span>
             </div>
             <div class="ventana-body">
                 <div class="filtros-fila">
-                    <input type="search" id="filtro-principal" placeholder="Filtrar tareas por título...">
+                    <input type="search"
+                           class="input-buscador"
+                           data-grid="grid-principal"
+                           placeholder="Buscar por título u objetivos...">
                 </div>
-                <select name="partePrincipalIds" id="select-principal" multiple class="select-multiple" aria-label="Tareas de parte principal">
-                    <option th:each="t : ${tareasDisponibles}"
-                            th:value="${t.id}"
-                            th:attr="data-titulo=${t.titulo}"
-                            th:text="${t.titulo + ' (' + t.jugadores + ' jug. · ' + t.dificultad + ')'}"
-                            th:selected="${sesionWizard.partePrincipalIds != null and #lists.contains(sesionWizard.partePrincipalIds, t.id)}"></option>
-                </select>
+                <div class="tareas-grid" id="grid-principal">
+                    <label class="tarea-card"
+                           th:each="t : ${tareasDisponibles}"
+                           th:attr="data-titulo=${t.titulo}, data-objetivos=${t.objectivos}">
+                        <input type="checkbox"
+                               name="partePrincipalIds"
+                               th:value="${t.id}"
+                               th:checked="${sesionWizard.partePrincipalIds != null and #lists.contains(sesionWizard.partePrincipalIds, t.id)}"
+                               class="tarea-check">
+                        <div class="tarea-card-body">
+                            <div class="tarea-thumb">
+                                <img th:if="${t.imagenContentType != null and !#strings.isEmpty(t.imagenContentType)}"
+                                     th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                                     alt="Gráfico" loading="lazy" decoding="async">
+                                <span th:unless="${t.imagenContentType != null and !#strings.isEmpty(t.imagenContentType)}">Sin gráfico</span>
+                            </div>
+                            <div class="tarea-info">
+                                <strong class="tarea-titulo" th:text="${t.titulo}"></strong>
+                                <p class="tarea-objetivos" th:if="${t.objectivos != null and !t.objectivos.isEmpty()}"
+                                   th:text="${t.objectivos}"></p>
+                                <div class="tarea-meta-badges">
+                                    <span class="badge" th:text="${t.jugadores + ' jug.'}"></span>
+                                    <span class="badge badge-sec" th:text="${t.dificultad}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </label>
+                </div>
             </div>
         </section>
 
@@ -75,22 +129,51 @@
             <div class="ventana-header">
                 <div class="ventana-controles">
                     <button type="button" class="btn-win" data-accion="min" title="Minimizar">_</button>
-                    <button type="button" class="btn-win" data-accion="cerrar" title="Cerrar">×</button>
+                    <button type="button" class="btn-win cerrar" data-accion="cerrar" title="Cerrar">×</button>
                 </div>
                 <span>Vuelta a la calma</span>
-                <label style="margin-left:auto; font-weight:600; font-size:13px; display:flex; align-items:center; gap:6px;">
+                <span class="contador-sel" data-contador="calma">0 seleccionadas</span>
+                <label class="toggle-incluir">
                     <input type="checkbox" name="incluirVueltaCalma" value="true"
                            th:checked="${sesionWizard.incluirVueltaCalma}">
                     Incluir en ficha
                 </label>
             </div>
             <div class="ventana-body">
-                <select name="vueltaCalmaIds" multiple class="select-multiple" aria-label="Tareas de vuelta a la calma">
-                    <option th:each="t : ${tareasDisponibles}"
-                            th:value="${t.id}"
-                            th:text="${t.titulo + ' (' + t.jugadores + ' jug. · ' + t.dificultad + ')'}"
-                            th:selected="${sesionWizard.vueltaCalmaIds != null and #lists.contains(sesionWizard.vueltaCalmaIds, t.id)}"></option>
-                </select>
+                <div class="filtros-fila">
+                    <input type="search"
+                           class="input-buscador"
+                           data-grid="grid-calma"
+                           placeholder="Buscar por título u objetivos...">
+                </div>
+                <div class="tareas-grid" id="grid-calma">
+                    <label class="tarea-card"
+                           th:each="t : ${tareasDisponibles}"
+                           th:attr="data-titulo=${t.titulo}, data-objetivos=${t.objectivos}">
+                        <input type="checkbox"
+                               name="vueltaCalmaIds"
+                               th:value="${t.id}"
+                               th:checked="${sesionWizard.vueltaCalmaIds != null and #lists.contains(sesionWizard.vueltaCalmaIds, t.id)}"
+                               class="tarea-check">
+                        <div class="tarea-card-body">
+                            <div class="tarea-thumb">
+                                <img th:if="${t.imagenContentType != null and !#strings.isEmpty(t.imagenContentType)}"
+                                     th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                                     alt="Gráfico" loading="lazy" decoding="async">
+                                <span th:unless="${t.imagenContentType != null and !#strings.isEmpty(t.imagenContentType)}">Sin gráfico</span>
+                            </div>
+                            <div class="tarea-info">
+                                <strong class="tarea-titulo" th:text="${t.titulo}"></strong>
+                                <p class="tarea-objetivos" th:if="${t.objectivos != null and !t.objectivos.isEmpty()}"
+                                   th:text="${t.objectivos}"></p>
+                                <div class="tarea-meta-badges">
+                                    <span class="badge" th:text="${t.jugadores + ' jug.'}"></span>
+                                    <span class="badge badge-sec" th:text="${t.dificultad}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </label>
+                </div>
             </div>
         </section>
 
@@ -150,18 +233,41 @@
             }
         }
 
-        const filtro = document.getElementById('filtro-principal');
-        const selectPrincipal = document.getElementById('select-principal');
-        if (filtro && selectPrincipal) {
-            filtro.addEventListener('input', function () {
-                const q = filtro.value.trim().toLowerCase();
-                const opts = Array.from(selectPrincipal.options);
-                for (let i = 0; i < opts.length; i++) {
-                    const texto = (opts[i].dataset.titulo || opts[i].textContent || '').toLowerCase();
-                    opts[i].hidden = Boolean(q) && texto.indexOf(q) === -1;
+        const buscadores = Array.from(document.querySelectorAll('.input-buscador'));
+        for (let i = 0; i < buscadores.length; i++) {
+            const input = buscadores[i];
+            const grid = document.getElementById(input.dataset.grid);
+            if (!grid) continue;
+
+            input.addEventListener('input', function () {
+                const q = input.value.trim().toLowerCase();
+                const cards = Array.from(grid.querySelectorAll('.tarea-card'));
+                for (let j = 0; j < cards.length; j++) {
+                    const card = cards[j];
+                    const titulo = (card.dataset.titulo || '').toLowerCase();
+                    const objetivos = (card.dataset.objetivos || '').toLowerCase();
+                    const coincide = !q || titulo.indexOf(q) !== -1 || objetivos.indexOf(q) !== -1;
+                    card.style.display = coincide ? '' : 'none';
                 }
             });
         }
+
+        function actualizarContadores() {
+            for (let i = 0; i < ventanas.length; i++) {
+                const v = ventanas[i];
+                const contador = v.querySelector('.contador-sel');
+                if (!contador) continue;
+                const marcadas = v.querySelectorAll('.tarea-check:checked').length;
+                contador.textContent = marcadas === 1 ? '1 seleccionada' : marcadas + ' seleccionadas';
+            }
+        }
+
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.classList.contains('tarea-check')) {
+                actualizarContadores();
+            }
+        });
+        actualizarContadores();
     });
 </script>
 </body>

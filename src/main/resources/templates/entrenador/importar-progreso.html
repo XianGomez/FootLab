@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Analizando PDF</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <style>
+        .barra-wrap { width: 100%; background: #e5e7eb; border-radius: 8px; overflow: hidden; height: 22px; margin: 16px 0; }
+        .barra-fill { height: 100%; width: 0%; background: #0f766e; transition: width 0.35s ease; }
+        .meta-progreso { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #374151; }
+        .error-box { color: #991b1b; background: #fee2e2; padding: 12px; border-radius: 8px; margin-top: 12px; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <h1>Analizando PDF de tareas</h1>
+    <p id="mensaje-estado">Iniciando análisis...</p>
+
+    <div class="barra-wrap">
+        <div class="barra-fill" id="barra-progreso"></div>
+    </div>
+
+    <div class="meta-progreso">
+        <span>Progreso: <strong id="porcentaje">0%</strong></span>
+        <span>Lotes: <strong id="lotes">0 / 0</strong></span>
+        <span>Tareas detectadas: <strong id="tareas">0</strong></span>
+    </div>
+
+    <div id="error-box" class="error-box" style="display:none;"></div>
+
+    <div class="acciones" style="margin-top:20px;">
+        <a th:href="@{/entrenador/tareas}" class="btn">Volver a tareas</a>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const urlEstado = /*[[@{/entrenador/tareas/importar-pdf/{id}/estado(id=${importId})}]]*/ '';
+    const urlRevision = /*[[@{/entrenador/tareas/importar-pdf/{id}/revision(id=${importId})}]]*/ '';
+
+    async function consultarEstado() {
+        try {
+            const resp = await fetch(urlEstado, { cache: 'no-store' });
+            if (resp.status === 404) {
+                clearInterval(timer);
+                const box = document.getElementById('error-box');
+                box.textContent = 'La importación ya no existe (¿se reinició el servidor?). Vuelve a subir el PDF.';
+                box.style.display = 'block';
+                return;
+            }
+            if (!resp.ok) return;
+            const data = await resp.json();
+
+            document.getElementById('mensaje-estado').textContent = data.mensaje || data.fase;
+            document.getElementById('barra-progreso').style.width = (data.porcentaje || 0) + '%';
+            document.getElementById('porcentaje').textContent = (data.porcentaje || 0) + '%';
+            document.getElementById('lotes').textContent = (data.lotesCompletados || 0) + ' / ' + (data.totalLotes || 0);
+            document.getElementById('tareas').textContent = data.tareasDetectadas || 0;
+
+            if (data.terminado) {
+                clearInterval(timer);
+                if (data.error) {
+                    const box = document.getElementById('error-box');
+                    box.textContent = data.error;
+                    box.style.display = 'block';
+                } else {
+                    window.location.href = urlRevision;
+                }
+            }
+        } catch (e) {
+            // Reintenta en el siguiente ciclo de polling
+        }
+    }
+
+    const timer = setInterval(consultarEstado, 1500);
+    consultarEstado();
+</script>
+</body>
+</html>

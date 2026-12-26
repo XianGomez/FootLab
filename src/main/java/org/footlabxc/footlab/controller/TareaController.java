@@ -1,5 +1,6 @@
 package org.footlabxc.footlab.controller;
 
+import org.footlabxc.footlab.model.EstadoImportacion;
 import org.footlabxc.footlab.model.TareaLoteForm;
 import org.footlabxc.footlab.model.TareaPdfDraft;
 import org.footlabxc.footlab.model.Dificultad;
@@ -8,6 +9,7 @@ import org.footlabxc.footlab.model.Usuario;
 import org.footlabxc.footlab.repository.TareaRepository;
 import org.footlabxc.footlab.repository.UsuarioRepository;
 import org.footlabxc.footlab.service.TareaPdfImportService;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +31,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Controller
 @RequestMapping("/entrenador/tareas")
@@ -161,6 +165,7 @@ public class TareaController {
 
         return ResponseEntity.ok()
                 .contentType(mediaType)
+                .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS).cachePrivate())
                 .body(tarea.getImagen());
     }
 
@@ -183,12 +188,7 @@ public class TareaController {
             return "entrenador/tarea-importar-pdf";
         }
 
-        String filename = pdf.getOriginalFilename() != null
-                ? pdf.getOriginalFilename().toLowerCase(Locale.ROOT)
-                : "";
-        String contentType = pdf.getContentType();
-        boolean esPdf = "application/pdf".equalsIgnoreCase(contentType) || filename.endsWith(".pdf");
-        if (!esPdf) {
+        if (!esPdf(pdf)) {
             model.addAttribute("error", "El archivo debe ser un PDF válido.");
             model.addAttribute("loteForm", loteForm);
             return "entrenador/tarea-importar-pdf";
@@ -196,29 +196,7 @@ public class TareaController {
 
         try {
             TareaPdfImportService.ResultadoAnalisis analisis = tareaPdfImportService.extraerBorradoresConImagenes(pdf);
-            List<TareaPdfDraft> borradores = analisis.borradores();
-            List<TareaLoteForm.Item> items = new ArrayList<>();
-
-            for (int i = 0; i < borradores.size(); i++) {
-                TareaPdfDraft d = borradores.get(i);
-                TareaLoteForm.Item item = new TareaLoteForm.Item();
-                item.setSeleccionar(true);
-                item.setPaginaOrigen(d.paginaOrigen());
-                item.setTitulo(d.titulo());
-                item.setJugadores(d.jugadores());
-                item.setDificultad(d.dificultad());
-                item.setObjectivos(d.objectivos());
-                item.setDescripcion(d.descripcion());
-                items.add(item);
-            }
-
-            loteForm.setImportId(analisis.importId());
-            loteForm.setItems(items);
-            model.addAttribute("loteForm", loteForm);
-            model.addAttribute("mensaje", "Se detectaron " + items.size() + " tareas con su imagen. Revísalas e impórtalas.");
-            if (analisis.aviso() != null && !analisis.aviso().isBlank()) {
-                model.addAttribute("aviso", analisis.aviso());
-            }
+            cargarRevision(analisis, model);
         } catch (Exception ex) {
             ex.printStackTrace();
             String detalle = (ex.getCause() != null && ex.getCause().getMessage() != null)
@@ -231,6 +209,94 @@ public class TareaController {
         return "entrenador/tarea-importar-pdf";
     }
 
+    @PostMapping(value = "/importar-pdf/iniciar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Map<String, String>> iniciarImportarPdf(
+            @RequestParam("pdf") MultipartFile pdf,
+            @RequestParam(value = "desdePagina", required = false) Integer desdePagina,
+            @RequestParam(value = "hastaPagina", required = false) Integer hastaPagina,
+            Authentication auth) throws IOException {
+        if (pdf.isEmpty() || !esPdf(pdf)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Selecciona un archivo PDF válido."));
+        }
+        int desde = desdePagina != null ? Math.max(1, desdePagina) : 1;
+        int hasta = hastaPagina != null ? hastaPagina : Integer.MAX_VALUE;
+        if (desde > hasta) {
+            return ResponseEntity.badRequest().body(Map.of("error", "El rango de páginas no es válido."));
+        }
+        String importId = tareaPdfImportService.iniciarImportacionAsincrona(pdf, desde, hasta, auth.getName());
+        return ResponseEntity.accepted().body(Map.of("importId", importId));
+    }
+
+    @GetMapping("/importar-pdf/{importId}/progreso")
+    public String progresoImportacion(@PathVariable("importId") String importId,
+                                      Authentication auth,
+                                      Model model) {
+        obtenerImportacion(importId, auth);
+        model.addAttribute("importId", importId);
+        return "entrenador/importar-progreso";
+    }
+
+    @GetMapping("/importar-pdf/{importId}/estado")
+    public ResponseEntity<EstadoImportacion.ProgresoDto> estadoImportacion(
+            @PathVariable("importId") String importId, Authentication auth) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(obtenerImportacion(importId, auth).toDto());
+    }
+
+    @GetMapping("/importar-pdf/{importId}/revision")
+    public String revisarImportacion(@PathVariable("importId") String importId,
+                                     Authentication auth,
+                                     Model model) {
+        TareaPdfImportService.ResultadoAnalisis analisis =
+                tareaPdfImportService.obtenerResultado(importId, auth.getName());
+        if (analisis == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Importación no disponible");
+        }
+        model.addAttribute("dificultades", Dificultad.values());
+        cargarRevision(analisis, model);
+        return "entrenador/tarea-importar-pdf";
+    }
+
+    private EstadoImportacion obtenerImportacion(String importId, Authentication auth) {
+        EstadoImportacion estado = tareaPdfImportService.obtenerEstado(importId, auth.getName());
+        if (estado == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Importación no encontrada o caducada");
+        }
+        return estado;
+    }
+
+    private boolean esPdf(MultipartFile pdf) {
+        String nombre = pdf.getOriginalFilename() != null
+                ? pdf.getOriginalFilename().toLowerCase(Locale.ROOT)
+                : "";
+        return "application/pdf".equalsIgnoreCase(pdf.getContentType()) || nombre.endsWith(".pdf");
+    }
+
+    private void cargarRevision(TareaPdfImportService.ResultadoAnalisis analisis, Model model) {
+        List<TareaLoteForm.Item> items = new ArrayList<>();
+        for (TareaPdfDraft d : analisis.borradores()) {
+            TareaLoteForm.Item item = new TareaLoteForm.Item();
+            item.setSeleccionar(true);
+            item.setPaginaOrigen(d.paginaOrigen());
+            item.setTitulo(d.titulo());
+            item.setJugadores(d.jugadores());
+            item.setDificultad(d.dificultad());
+            item.setObjectivos(d.objectivos());
+            item.setDescripcion(d.descripcion());
+            items.add(item);
+        }
+
+        TareaLoteForm loteForm = new TareaLoteForm();
+        loteForm.setImportId(analisis.importId());
+        loteForm.setItems(items);
+        model.addAttribute("loteForm", loteForm);
+        model.addAttribute("mensaje", "Se detectaron " + items.size() + " tareas con su imagen. Revísalas e impórtalas.");
+        if (analisis.aviso() != null && !analisis.aviso().isBlank()) {
+            model.addAttribute("aviso", analisis.aviso());
+        }
+    }
+
     @GetMapping("/importar-pdf/imagen/{importId}/{pagina}")
     public ResponseEntity<byte[]> previsualizarImagenPdf(@PathVariable("importId") String importId,
                                                          @PathVariable("pagina") int pagina,
@@ -241,6 +307,7 @@ public class TareaController {
         }
         return ResponseEntity.ok()
                 .contentType(MediaType.IMAGE_PNG)
+                .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS).cachePrivate())
                 .body(imagen);
     }
 
@@ -259,6 +326,12 @@ public class TareaController {
         String importId = loteForm.getImportId();
         int guardadas = 0;
         List<TareaLoteForm.Item> items = loteForm.getItems();
+
+        if (tareaPdfImportService.obtenerImagenTarea(importId, items.get(0).getPaginaOrigen(), 0) == null) {
+            redirectAttributes.addFlashAttribute("error",
+                    "La importación ha caducado y sus imágenes se han perdido. Vuelve a subir el PDF.");
+            return "redirect:/entrenador/tareas/importar-pdf";
+        }
 
         for (int i = 0; i < items.size(); i++) {
             TareaLoteForm.Item item = items.get(i);
@@ -288,7 +361,7 @@ public class TareaController {
             tarea.setCreador(creador);
             tarea.setPublicada(false);
 
-            byte[] imagenBytes = tareaPdfImportService.obtenerImagenPagina(importId, item.getPaginaOrigen());
+            byte[] imagenBytes = tareaPdfImportService.obtenerImagenTarea(importId, item.getPaginaOrigen(), i);
             if (imagenBytes != null && imagenBytes.length > 0) {
                 tarea.setImagen(imagenBytes);
                 tarea.setImagenContentType("image/png");

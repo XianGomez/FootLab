@@ -30,11 +30,24 @@
 
     <section class="panel-card tarea-form-card">
         <h2>1. Subir PDF</h2>
-        <form th:action="@{/entrenador/tareas/importar-pdf}" method="post" enctype="multipart/form-data">
+        <form id="form-subida-pdf" method="post" enctype="multipart/form-data"
+              th:action="@{/entrenador/tareas/importar-pdf/iniciar}"
+              th:attr="data-base=@{/entrenador/tareas/importar-pdf}">
             <div class="campo-grupo">
                 <label for="pdf">Documento PDF</label>
                 <input type="file" id="pdf" name="pdf" accept="application/pdf,.pdf" required>
             </div>
+            <div class="tarea-form-grid">
+                <div class="campo-grupo">
+                    <label for="desdePagina">Desde la página (opcional)</label>
+                    <input type="number" id="desdePagina" name="desdePagina" min="1">
+                </div>
+                <div class="campo-grupo">
+                    <label for="hastaPagina">Hasta la página (opcional)</label>
+                    <input type="number" id="hastaPagina" name="hastaPagina" min="1">
+                </div>
+            </div>
+            <div id="error-subida" class="alerta alerta-error" role="alert" hidden></div>
             <div class="tarea-form-acciones">
                 <button type="submit" class="btn-entrar">Analizar PDF con IA</button>
             </div>
@@ -115,6 +128,28 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('form-subida-pdf');
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const boton = form.querySelector('[type="submit"]');
+            const error = document.getElementById('error-subida');
+            boton.disabled = true;
+            error.hidden = true;
+            try {
+                // FormData incluye el campo oculto _csrf que añade th:action
+                const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+                const data = await res.json().catch(function () { return {}; });
+                if (res.status !== 202) {
+                    throw new Error(data.error || 'No se pudo iniciar la importación (HTTP ' + res.status + ').');
+                }
+                window.location.assign(form.dataset.base + '/' + encodeURIComponent(data.importId) + '/progreso');
+            } catch (err) {
+                error.textContent = err.message;
+                error.hidden = false;
+                boton.disabled = false;
+            }
+        });
+
         const checks = Array.from(document.querySelectorAll('.chk-importar'));
         const btnMarcar = document.getElementById('btn-marcar-todas');
         const btnDesmarcar = document.getElementById('btn-desmarcar-todas');

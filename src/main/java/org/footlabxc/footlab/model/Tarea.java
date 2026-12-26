@@ -19,7 +19,7 @@ public class Tarea {
     @Column(nullable = false)
     private int jugadores;
 
-    @Column(nullable = false)
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String objectivos;
 
     @Column(columnDefinition = "TEXT", nullable = false)

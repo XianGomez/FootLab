@@ -14,7 +14,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/entrenamientos/nuevo")
@@ -117,24 +119,20 @@ public class EntrenamientoWizardController {
     public String fase2(@ModelAttribute("sesionWizard") SesionWizardDTO wizard,
                         Authentication auth,
                         Model model) {
-        List<Tarea> disponibles = new ArrayList<>();
+        Map<Long, TareaRepository.TareaResumenView> mapa = new LinkedHashMap<>();
         Usuario entrenador = buscarEntrenador(auth);
+
         if (entrenador != null) {
-            disponibles.addAll(tareaRepository.findByCreadorId(entrenador.getId()));
-        }
-        for (Tarea t : tareaRepository.findByPublicadaTrue()) {
-            boolean yaEsta = false;
-            for (int i = 0; i < disponibles.size(); i++) {
-                if (disponibles.get(i).getId().equals(t.getId())) {
-                    yaEsta = true;
-                    break;
-                }
+            for (TareaRepository.TareaResumenView t : tareaRepository.findResumenDisponibles(entrenador.getId())) {
+                mapa.putIfAbsent(t.getId(), t);
             }
-            if (!yaEsta) {
-                disponibles.add(t);
+        } else {
+            for (TareaRepository.TareaResumenView t : tareaRepository.findResumenPublicadas()) {
+                mapa.putIfAbsent(t.getId(), t);
             }
         }
-        model.addAttribute("tareasDisponibles", disponibles);
+
+        model.addAttribute("tareasDisponibles", new ArrayList<>(mapa.values()));
         return "entrenamientos/fase2-creacion";
     }
 
@@ -231,6 +229,9 @@ public class EntrenamientoWizardController {
 
     private List<Tarea> buscarTareasPorIds(List<Long> ids) {
         List<Tarea> resultado = new ArrayList<>();
+        if (ids == null) {
+            return resultado;
+        }
         for (int i = 0; i < ids.size(); i++) {
             tareaRepository.findById(ids.get(i)).ifPresent(resultado::add);
         }
