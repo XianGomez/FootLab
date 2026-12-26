@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Importar tareas desde PDF</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <link rel="stylesheet" th:href="@{/css/tareas.css}">
+</head>
+<body>
+<div class="panel-container">
+    <header class="panel-header">
+        <div>
+            <h1>Importar tareas desde PDF</h1>
+            <p>Analiza texto e imágenes de documentos y elige qué tareas guardar</p>
+        </div>
+        <div class="panel-actions">
+            <a th:href="@{/entrenador/tareas}" class="btn-crear-cuenta">Volver a la biblioteca</a>
+            <a th:href="@{/entrenador/tareas/nueva}" class="btn-crear-cuenta">Crear manual</a>
+            <a th:href="@{/hola}" class="btn-crear-cuenta">Calendario</a>
+            <form th:action="@{/logout}" method="post" class="form-inline">
+                <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${mensaje}" class="alerta alerta-ok" th:text="${mensaje}"></div>
+    <div th:if="${aviso}" class="alerta alerta-warn" th:text="${aviso}"></div>
+    <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+    <section class="panel-card tarea-form-card">
+        <h2>1. Subir PDF</h2>
+        <form id="form-subida-pdf" method="post" enctype="multipart/form-data"
+              th:action="@{/entrenador/tareas/importar-pdf/iniciar}"
+              th:attr="data-base=@{/entrenador/tareas/importar-pdf}">
+            <div class="campo-grupo">
+                <label for="pdf">Documento PDF</label>
+                <input type="file" id="pdf" name="pdf" accept="application/pdf,.pdf" required>
+            </div>
+            <div class="tarea-form-grid">
+                <div class="campo-grupo">
+                    <label for="desdePagina">Desde la página (opcional)</label>
+                    <input type="number" id="desdePagina" name="desdePagina" min="1">
+                </div>
+                <div class="campo-grupo">
+                    <label for="hastaPagina">Hasta la página (opcional)</label>
+                    <input type="number" id="hastaPagina" name="hastaPagina" min="1">
+                </div>
+            </div>
+            <div id="error-subida" class="alerta alerta-error" role="alert" hidden></div>
+            <div class="tarea-form-acciones">
+                <button type="submit" class="btn-entrar">Analizar PDF con IA</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel-card" th:if="${loteForm != null and !#lists.isEmpty(loteForm.items)}" style="margin-top: 18px;">
+        <div class="biblioteca-toolbar">
+            <div>
+                <h2 style="margin:0;">2. Tareas detectadas</h2>
+                <span class="badge" th:text="${#lists.size(loteForm.items)} + ' borradores'">0 borradores</span>
+            </div>
+            <div class="panel-actions">
+                <button type="button" class="btn-crear-cuenta" id="btn-marcar-todas">Seleccionar todas</button>
+                <button type="button" class="btn-crear-cuenta" id="btn-desmarcar-todas">Desmarcar todas</button>
+            </div>
+        </div>
+
+        <form th:action="@{/entrenador/tareas/importar-pdf/guardar-lote}" th:object="${loteForm}" method="post">
+            <input type="hidden" th:field="*{importId}">
+
+            <div class="biblioteca-grid">
+                <article class="tarea-card" th:each="item, stat : *{items}">
+                    <div class="tarea-card-top">
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+                            <input type="checkbox" class="chk-importar" th:field="*{items[__${stat.index}__].seleccionar}">
+                            <span>Importar tarea #<span th:text="${stat.index + 1}">1</span> (Pág. <span th:text="${item.paginaOrigen}">1</span>)</span>
+                        </label>
+                    </div>
+
+                    <input type="hidden" th:field="*{items[__${stat.index}__].paginaOrigen}">
+
+                    <div th:if="${loteForm.importId != null}" style="margin-bottom: 10px;">
+                        <img th:src="@{/entrenador/tareas/importar-pdf/imagen/{id}/{pag}(id=${loteForm.importId},pag=${item.paginaOrigen},indice=${stat.index})}"
+                             alt="Vista previa de la tarea"
+                             style="width:100%; max-height:220px; object-fit:contain; border-radius:6px; border:1px solid #d7e2ea; background:#fff;">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label>Título</label>
+                        <input type="text" th:field="*{items[__${stat.index}__].titulo}" required>
+                    </div>
+
+                    <div class="tarea-form-grid">
+                        <div class="campo-grupo">
+                            <label>Jugadores</label>
+                            <input type="number" min="1" max="40" th:field="*{items[__${stat.index}__].jugadores}" required>
+                        </div>
+                        <div class="campo-grupo">
+                            <label>Dificultad</label>
+                            <select class="club-select" th:field="*{items[__${stat.index}__].dificultad}">
+                                <option th:each="dif : ${dificultades}"
+                                        th:value="${dif.name()}"
+                                        th:text="${dif.name()}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label>Objetivos</label>
+                        <input type="text" th:field="*{items[__${stat.index}__].objectivos}">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label>Descripción</label>
+                        <textarea th:field="*{items[__${stat.index}__].descripcion}" required></textarea>
+                    </div>
+                </article>
+            </div>
+
+            <div class="tarea-form-acciones">
+                <a th:href="@{/entrenador/tareas}" class="btn-crear-cuenta">Cancelar</a>
+                <button type="submit" class="btn-entrar">Importar seleccionadas</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('form-subida-pdf');
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const boton = form.querySelector('[type="submit"]');
+            const error = document.getElementById('error-subida');
+            boton.disabled = true;
+            error.hidden = true;
+            try {
+                // FormData incluye el campo oculto _csrf que añade th:action
+                const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+                const data = await res.json().catch(function () { return {}; });
+                if (res.status !== 202) {
+                    throw new Error(data.error || 'No se pudo iniciar la importación (HTTP ' + res.status + ').');
+                }
+                window.location.assign(form.dataset.base + '/' + encodeURIComponent(data.importId) + '/progreso');
+            } catch (err) {
+                error.textContent = err.message;
+                error.hidden = false;
+                boton.disabled = false;
+            }
+        });
+
+        const checks = Array.from(document.querySelectorAll('.chk-importar'));
+        const btnMarcar = document.getElementById('btn-marcar-todas');
+        const btnDesmarcar = document.getElementById('btn-desmarcar-todas');
+
+        if (btnMarcar) {
+            btnMarcar.addEventListener('click', function () {
+                for (let i = 0; i < checks.length; i++) checks[i].checked = true;
+            });
+        }
+        if (btnDesmarcar) {
+            btnDesmarcar.addEventListener('click', function () {
+                for (let i = 0; i < checks.length; i++) checks[i].checked = false;
+            });
+        }
+    });
+</script>
+</body>
+</html>
