@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Ficha de sesión</title>
+    <link rel="stylesheet" th:href="@{/css/entrenamiento.css}">
+</head>
+<body>
+<div class="contenedor">
+    <h1><span th:text="${sesion.titulo}"></span></h1>
+    <p class="subtexto"
+       th:text="${sesion.diaEntrenamiento.fecha + ' · ' + sesion.diaEntrenamiento.categoria + (sesion.horaInicio != null ? ' · ' + sesion.horaInicio : '')}"></p>
+
+    <div class="ficha-tecnica">
+        <table class="tabla-ficha">
+            <tr>
+                <th style="width:16%;">Club</th>
+                <td th:text="${sesion.diaEntrenamiento.club.nombre}"></td>
+                <th style="width:16%;">Entrenador</th>
+                <td th:text="${entrenador.nombre + ' ' + entrenador.apellidos}"></td>
+            </tr>
+            <tr>
+                <th>Notas</th>
+                <td colspan="3" th:text="${sesion.notas != null ? sesion.notas : '-'}"></td>
+            </tr>
+        </table>
+
+        <div class="franja-amarilla">TAREAS ASIGNADAS</div>
+        <table class="tabla-ficha">
+            <thead>
+            <tr class="subfranja-amarilla">
+                <th style="width:28%;">TAREA</th>
+                <th style="width:42%;">DESCRIPCIÓN</th>
+                <th style="width:12%;">JUGADORES</th>
+                <th style="width:18%;">DIFICULTAD</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${sesion.tareas}">
+                <td th:text="${t.titulo}"></td>
+                <td th:text="${t.descripcion}"></td>
+                <td th:text="${t.jugadores}"></td>
+                <td th:text="${t.dificultad}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(sesion.tareas)}">
+                <td colspan="4">Sin tareas asignadas.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="acciones">
+        <a th:href="@{/hola}" class="btn">Volver al calendario</a>
+        <div class="acciones-derecha">
+            <button type="button" class="btn btn-primario" onclick="window.print()">Imprimir / PDF</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,292 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background-color: #f6f0e4;
+  background-image:
+          linear-gradient(to right, rgba(23, 22, 20, 0.08) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(23, 22, 20, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: #171614;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+h1 {
+  color: #171614;
+  font-size: 32px;
+  font-weight: 800;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.03em;
+}
+
+body > p {
+  color: #4d483f;
+  margin: 0 0 22px 0;
+  font-size: 14px;
+}
+
+.caja {
+  background-color: #fbf8f1;
+  border: 2px solid #171614;
+  border-radius: 12px;
+  padding: 28px 30px;
+  width: 100%;
+  max-width: 390px;
+  box-shadow: 5px 5px 0 #171614;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: #171614;
+  margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="password"] {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border: 2px solid #171614;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #171614;
+  background-color: #ffffff;
+  transition: box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+  outline: none;
+  background-color: #f7dc6f;
+  box-shadow: 2px 2px 0 #171614;
+}
+
+input[readonly] {
+  background-color: #ebe3d3;
+  color: #4d483f;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+input[readonly]:focus {
+  border-color: #171614;
+  box-shadow: none;
+  background-color: #ebe3d3;
+}
+
+.botones-rol {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+.btn-rol {
+  flex: 1;
+  padding: 10px;
+  background-color: #f3ede0;
+  color: #171614;
+  border: 2px solid #171614;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #171614;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+
+.btn-rol:hover {
+  background-color: #ebe3d3;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #171614;
+}
+
+.btn-rol.activo {
+  background-color: #f7dc6f;
+  color: #171614;
+  border-color: #171614;
+  box-shadow: 3px 3px 0 #171614;
+  transform: translate(-1px, -1px);
+}
+
+.btn-entrar {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  background-color: #e85d2a;
+  color: #ffffff;
+  border: 2px solid #171614;
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 #171614;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+
+.btn-entrar:hover {
+  background-color: #c94718;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #171614;
+}
+
+.btn-entrar:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.registro-seccion {
+  margin-top: 22px;
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #4d483f;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.separador::before,
+.separador::after {
+  content: '';
+  flex: 1;
+  border-bottom: 2px solid #171614;
+}
+
+.separador span {
+  padding: 0 12px;
+}
+
+.registro-titulo {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #171614;
+  margin: 0 0 6px 0;
+  text-align: center;
+}
+
+.registro-texto {
+  font-size: 13px;
+  color: #4d483f;
+  margin: 0 0 16px 0;
+  line-height: 1.45;
+}
+
+.btn-crear-cuenta {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  color: #171614;
+  border: 2px solid #171614;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #171614;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+
+.btn-crear-cuenta:hover {
+  background-color: #f3ede0;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #171614;
+}
+
+.btn-crear-cuenta:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.checkbox-categorias {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  padding: 8px 10px;
+  background-color: #ffffff;
+  border: 2px solid #171614;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #171614;
+  font-size: 12px;
+  font-weight: 700;
+  color: #171614;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.checkbox-item:hover {
+  background-color: #f3ede0;
+}
+
+.checkbox-item input[type="checkbox"] {
+  margin: 0;
+  accent-color: #e85d2a;
+  cursor: pointer;
+}
+
+select.club-select {
+  display: block;
+  width: 100%;
+  padding: 10px 36px 10px 12px;
+  margin-bottom: 16px;
+  border: 2px solid #171614;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #171614;
+  background-color: #ffffff;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: box-shadow 0.12s ease, background-color 0.12s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23171614' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+select.club-select:hover {
+  background-color: #f3ede0;
+}
+
+select.club-select:focus {
+  outline: none;
+  background-color: #f7dc6f;
+  box-shadow: 2px 2px 0 #171614;
+}
+
+select.club-select option {
+  background-color: #fbf8f1;
+  color: #171614;
+}

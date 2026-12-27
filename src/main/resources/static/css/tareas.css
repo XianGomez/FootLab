@@ -1,0 +1,173 @@
+.biblioteca-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.biblioteca-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+    min-width: 260px;
+}
+
+.biblioteca-filtros input[type="search"],
+.biblioteca-filtros select {
+    padding: 9px 12px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    color: var(--slate-900);
+}
+
+.biblioteca-filtros input[type="search"] {
+    flex: 1;
+    min-width: 200px;
+}
+
+.biblioteca-filtros input[type="search"]:focus,
+.biblioteca-filtros select:focus {
+    outline: none;
+    background: var(--accent-yellow);
+    box-shadow: var(--shadow-sm);
+}
+
+.biblioteca-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+}
+
+.tarea-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tarea-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.tarea-card h3 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--slate-900);
+}
+
+.tarea-meta-fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--slate-600);
+}
+
+.tarea-objetivo {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--slate-700);
+}
+
+.tarea-desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--slate-600);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tarea-thumb {
+    width: 100%;
+    height: 140px;
+    object-fit: contain;
+    background: var(--paper-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+}
+
+.tarea-card-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Estilos para la vista de creación (tarea-nueva.html) */
+.tarea-form-card {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.tarea-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.tarea-form-full {
+    grid-column: 1 / -1;
+}
+
+.tarea-form-card input[type="number"],
+.tarea-form-card textarea,
+.tarea-form-card input[type="file"] {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--slate-900);
+    background-color: var(--surface);
+    transition: box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.tarea-form-card textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.tarea-form-card input[type="number"]:focus,
+.tarea-form-card textarea:focus {
+    outline: none;
+    background-color: var(--accent-yellow);
+    box-shadow: var(--shadow-sm);
+}
+
+.tarea-form-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+@media (max-width: 680px) {
+    .tarea-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

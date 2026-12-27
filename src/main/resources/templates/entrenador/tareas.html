@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_parameter" th:content="${_csrf.parameterName}">
+    <title>FootLab - Mi biblioteca de tareas</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <link rel="stylesheet" th:href="@{/css/tareas.css}">
+</head>
+<body>
+<div class="panel-container">
+    <header class="panel-header">
+        <div>
+            <h1>Mi biblioteca de tareas</h1>
+            <p>Consulta, filtra y reutiliza tus ejercicios guardados</p>
+        </div>
+        <div class="panel-actions">
+            <a th:href="@{/entrenamientos/nuevo}" class="btn-crear-cuenta">Nueva sesión</a>
+            <a th:href="@{/entrenador/tareas/nueva}" class="btn-entrar">Crear tarea</a>
+            <a th:href="@{/entrenador/tareas/importar-pdf}" class="btn-entrar">Importar PDF</a>
+            <a th:href="@{/hola}" class="btn-crear-cuenta">Volver al calendario</a>
+            <form th:action="@{/logout}" method="post" class="form-inline">
+                <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${mensaje}" class="alerta alerta-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+    <section class="panel-card">
+        <div class="biblioteca-toolbar">
+            <div class="biblioteca-filtros">
+                <input type="search" id="filtro-texto" placeholder="Buscar por título, objetivo o descripción...">
+                <select id="filtro-dificultad" aria-label="Filtrar por dificultad">
+                    <option value="">Todas las dificultades</option>
+                    <option th:each="dif : ${dificultades}"
+                            th:value="${dif.name()}"
+                            th:text="${dif.name()}"></option>
+                </select>
+                <select id="filtro-visibilidad" aria-label="Filtrar por visibilidad">
+                    <option value="">Todas</option>
+                    <option value="privada">Privada</option>
+                    <option value="publicada">Publicada</option>
+                </select>
+            </div>
+            <span class="badge" id="contador-tareas" th:text="${#lists.size(tareas)} + ' tareas'">0 tareas</span>
+        </div>
+
+        <div class="biblioteca-grid" id="biblioteca-grid" th:if="${!#lists.isEmpty(tareas)}">
+            <article class="tarea-card"
+                     th:each="t : ${tareas}"
+                     th:attr="data-titulo=${t.titulo},
+                              data-objetivo=${t.objectivos},
+                              data-desc=${t.descripcion},
+                              data-dificultad=${t.dificultad},
+                              data-visibilidad=${t.publicada ? 'publicada' : 'privada'}">
+                <div class="tarea-card-top">
+                    <h3 th:text="${t.titulo}">Título</h3>
+                    <span class="badge" th:text="${t.dificultad}">MEDIO</span>
+                </div>
+
+                <div class="tarea-meta-fila">
+                    <span th:text="${t.jugadores + ' jugadores'}">10 jugadores</span>
+                    <span>·</span>
+                    <span th:text="${t.publicada ? 'Publicada' : 'Privada'}">Privada</span>
+                </div>
+
+                <p class="tarea-objetivo" th:text="${t.objectivos}">Objetivo</p>
+                <p class="tarea-desc" th:text="${t.descripcion}">Descripción</p>
+
+                <img th:if="${t.imagen != null and #arrays.length(t.imagen) > 0}"
+                     th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                     alt="Esquema de la tarea"
+                     class="tarea-thumb">
+
+                <div class="tarea-card-footer">
+                    <span class="badge" th:text="'#' + ${t.id}">#1</span>
+                    <button type="button"
+                            class="btn-denegar"
+                            th:attr="data-id=${t.id},data-titulo=${t.titulo}"
+                            onclick="abrirModalEliminarTarea(this)">
+                        Eliminar
+                    </button>
+                </div>
+            </article>
+        </div>
+
+        <p class="vacio-msg" th:if="${#lists.isEmpty(tareas)}">
+            Aún no tienes tareas guardadas. Usa <strong>Crear tarea</strong> para añadir la primera.
+        </p>
+        <p class="vacio-msg" id="sin-resultados" style="display:none;">
+            No hay tareas que coincidan con el filtro actual.
+        </p>
+    </section>
+</div>
+
+<div id="modal-eliminar-tarea" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-tarea-titulo">
+    <div class="modal-card">
+        <h3 id="modal-tarea-titulo">Eliminar tarea</h3>
+        <p id="modal-tarea-texto">¿Seguro que quieres eliminar esta tarea de tu biblioteca?</p>
+        <form id="form-eliminar-tarea" method="post" class="modal-acciones">
+            <input type="hidden" id="csrf-eliminar-tarea" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="button" class="btn-crear-cuenta" onclick="cerrarModalEliminarTarea()">Cancelar</button>
+            <button type="submit" class="btn-denegar">Confirmar eliminación</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function abrirModalEliminarTarea(btn) {
+        const id = btn.getAttribute('data-id');
+        const titulo = btn.getAttribute('data-titulo') || 'esta tarea';
+        document.getElementById('form-eliminar-tarea').action = '/entrenador/tareas/' + encodeURIComponent(id) + '/eliminar';
+        document.getElementById('modal-tarea-texto').textContent = 'Se eliminará "' + titulo + '" de tu biblioteca.';
+        document.getElementById('modal-eliminar-tarea').classList.add('abierto');
+    }
+
+    function cerrarModalEliminarTarea() {
+        document.getElementById('modal-eliminar-tarea').classList.remove('abierto');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const inputTexto = document.getElementById('filtro-texto');
+        const selectDif = document.getElementById('filtro-dificultad');
+        const selectVis = document.getElementById('filtro-visibilidad');
+        const cards = Array.from(document.querySelectorAll('.tarea-card'));
+        const contador = document.getElementById('contador-tareas');
+        const sinResultados = document.getElementById('sin-resultados');
+
+        function filtrar() {
+            const q = (inputTexto ? inputTexto.value : '').trim().toLowerCase();
+            const dif = selectDif ? selectDif.value : '';
+            const vis = selectVis ? selectVis.value : '';
+            let visibles = 0;
+
+            for (let i = 0; i < cards.length; i++) {
+                const c = cards[i];
+                const texto = ((c.dataset.titulo || '') + ' ' + (c.dataset.objetivo || '') + ' ' + (c.dataset.desc || '')).toLowerCase();
+                const matchTexto = !q || texto.indexOf(q) !== -1;
+                const matchDif = !dif || c.dataset.dificultad === dif;
+                const matchVis = !vis || c.dataset.visibilidad === vis;
+                const mostrar = matchTexto && matchDif && matchVis;
+                c.style.display = mostrar ? '' : 'none';
+                if (mostrar) visibles++;
+            }
+
+            if (contador) contador.textContent = visibles + ' tareas';
+            if (sinResultados) sinResultados.style.display = (cards.length > 0 && visibles === 0) ? 'block' : 'none';
+        }
+
+        if (inputTexto) inputTexto.addEventListener('input', filtrar);
+        if (selectDif) selectDif.addEventListener('change', filtrar);
+        if (selectVis) selectVis.addEventListener('change', filtrar);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') cerrarModalEliminarTarea();
+        });
+    });
+</script>
+</body>
+</html>
