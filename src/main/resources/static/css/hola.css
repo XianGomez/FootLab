@@ -9,44 +9,56 @@
 
 .calendario-toolbar-info h2 {
     margin: 0;
+    font-weight: 800;
 }
 
 .calendario-hint {
     font-size: 13px;
-    color: var(--slate-500);
+    color: var(--slate-600);
 }
 
 /* FullCalendar alineado con FootLab */
 .fc {
     --fc-border-color: var(--border);
-    --fc-today-bg-color: rgba(15, 118, 110, 0.08);
+    --fc-today-bg-color: rgba(247, 220, 111, 0.35);
     --fc-page-bg-color: var(--surface);
-    font-family: inherit;
+    font-family: var(--font-mono);
+}
+
+.fc .fc-scrollgrid {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
 }
 
 .fc .fc-toolbar-title {
     font-size: 19px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--slate-900);
     text-transform: capitalize;
 }
 
 .fc .fc-button-primary {
-    background-color: var(--teal);
-    border-color: var(--teal);
-    font-weight: 600;
+    background-color: var(--surface);
+    color: var(--slate-900);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    font-weight: 700;
     border-radius: 8px;
     min-height: 36px;
 }
 
 .fc .fc-button-primary:hover {
-    background-color: var(--teal-dark);
-    border-color: var(--teal-dark);
+    background-color: var(--surface-alt);
+    color: var(--slate-900);
+    border-color: var(--border);
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active {
-    background-color: var(--navy);
-    border-color: var(--navy);
+    background-color: var(--teal);
+    color: #ffffff;
+    border-color: var(--border);
 }
 
 .fc .fc-daygrid-day {
@@ -58,10 +70,13 @@
 }
 
 .fc .fc-event {
+    border: 1.5px solid var(--border);
     border-radius: 6px;
     padding: 2px 7px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    color: var(--slate-900);
+    background-color: var(--accent-sky);
     cursor: pointer;
 }
 
@@ -69,7 +84,7 @@
 .drawer-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.36);
+    background: rgba(23, 22, 20, 0.45);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -88,8 +103,8 @@
     width: min(500px, 100vw);
     height: 100vh;
     background: var(--surface);
-    border-left: 1px solid var(--border);
-    box-shadow: -18px 0 48px rgba(15, 23, 42, 0.18);
+    border-left: 2px solid var(--border);
+    box-shadow: -8px 0 0 var(--border);
     transform: translateX(100%);
     transition: transform 0.22s ease;
     z-index: 50;
@@ -107,13 +122,14 @@
     align-items: flex-start;
     gap: 12px;
     padding: 20px 22px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-alt);
+    border-bottom: 2px solid var(--border);
+    background: var(--bg-muted);
 }
 
 .drawer-header h2 {
     margin: 0 0 6px 0;
     font-size: 19px;
+    font-weight: 800;
 }
 
 .drawer-meta {
@@ -121,25 +137,26 @@
     flex-wrap: wrap;
     gap: 6px;
     font-size: 12.5px;
-    color: var(--slate-600);
+    color: var(--slate-700);
 }
 
 .drawer-close {
     width: 38px;
     height: 38px;
-    border-radius: 9px;
-    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-sm);
     background: var(--surface);
-    color: var(--slate-700);
+    color: var(--slate-900);
+    font-family: var(--font-mono);
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     flex-shrink: 0;
 }
 
 .drawer-close:hover {
-    border-color: var(--teal);
-    color: var(--teal);
+    background: var(--accent-yellow);
 }
 
 .drawer-body {
@@ -156,9 +173,10 @@
     padding: 12px 14px;
     border-radius: 10px;
     background: var(--surface-alt);
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-sm);
     font-size: 13.5px;
-    color: var(--slate-700);
+    color: var(--slate-900);
 }
 
 .drawer-tareas {
@@ -173,7 +191,8 @@
 .drawer-tarea-item {
     padding: 11px 13px;
     border-radius: 10px;
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-sm);
     background: var(--surface);
     display: flex;
     justify-content: space-between;
@@ -183,37 +202,39 @@
 
 .drawer-tarea-item strong {
     display: block;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--slate-900);
 }
 
 .drawer-tarea-item small {
     font-size: 12px;
-    color: var(--slate-500);
+    color: var(--slate-600);
 }
 
 .drawer-duplicar {
     display: flex;
     gap: 8px;
     align-items: center;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    border-top: 2px solid var(--border);
 }
 
 .drawer-duplicar input[type="date"] {
     flex: 1;
     min-height: 40px;
     padding: 8px 10px;
-    border: 1.5px solid var(--border);
-    border-radius: 9px;
-    font-family: inherit;
-    font-size: 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    color: var(--slate-900);
 }
 
 .drawer-footer {
     padding: 16px 22px;
-    border-top: 1px solid var(--border);
-    background: var(--surface-alt);
+    border-top: 2px solid var(--border);
+    background: var(--bg-muted);
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -230,8 +251,9 @@
         width: 100vw;
         height: min(84vh, 680px);
         border-left: none;
-        border-top: 4px solid var(--teal);
-        border-radius: 18px 18px 0 0;
+        border-top: 3px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -6px 0 var(--border);
         transform: translateY(100%);
     }
 

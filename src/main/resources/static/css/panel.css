@@ -5,30 +5,42 @@
 }
 
 :root {
-    --teal: #0f766e;
-    --teal-dark: #115e59;
-    --teal-soft: rgba(15, 118, 110, 0.14);
-    --navy: #0f172a;
-    --navy-hover: #1e293b;
-    --slate-900: #1e293b;
-    --slate-700: #334155;
-    --slate-600: #475569;
-    --slate-500: #64748b;
-    --border: #cbd5e1;
-    --surface: #ffffff;
-    --surface-alt: #f8fafc;
-    --bg-muted: #f1f5f9;
-    --danger-bg: #fef2f2;
-    --danger-border: #fecaca;
-    --danger-text: #991b1b;
-    --success-bg: #f0fdfa;
-    --success-border: #99f6e4;
-    --success-text: #115e59;
+    --teal: #e85d2a;
+    --teal-dark: #c94718;
+    --teal-soft: rgba(232, 93, 42, 0.18);
+    --navy: #171614;
+    --navy-hover: #2c2924;
+    --slate-900: #171614;
+    --slate-700: #2f2c27;
+    --slate-600: #4d483f;
+    --slate-500: #756e62;
+    --border: #171614;
+    --surface: #fbf8f1;
+    --surface-alt: #f3ede0;
+    --bg-muted: #ebe3d3;
+    --paper-bg: #f6f0e4;
+    --grid-line: rgba(23, 22, 20, 0.08);
+    --accent-yellow: #f7dc6f;
+    --accent-pink: #f4b8c8;
+    --accent-sky: #7ec4cf;
+    --shadow-sm: 2px 2px 0 #171614;
+    --shadow-md: 4px 4px 0 #171614;
+    --danger-bg: #fde2dc;
+    --danger-border: #171614;
+    --danger-text: #8f1d14;
+    --success-bg: #dff2e6;
+    --success-border: #171614;
+    --success-text: #165b33;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    font-family: var(--font-mono);
+    background-color: var(--paper-bg);
+    background-image:
+            linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 22px 22px;
     color: var(--slate-900);
     margin: 0;
     min-height: 100vh;
@@ -51,16 +63,17 @@ body {
 }
 
 .panel-header h1 {
-    color: var(--teal);
+    color: var(--slate-900);
     font-size: 30px;
-    margin: 0 0 2px 0;
-    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.03em;
+    font-weight: 800;
 }
 
 .panel-header p {
-    color: var(--slate-500);
+    color: var(--slate-600);
     margin: 0;
-    font-size: 14px;
+    font-size: 13.5px;
 }
 
 .panel-actions {
@@ -78,10 +91,11 @@ body {
 .alerta {
     padding: 12px 16px;
     border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 700;
     margin-bottom: 18px;
-    border: 1px solid transparent;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-sm);
 }
 
 .alerta-ok {
@@ -105,11 +119,10 @@ body {
 
 .panel-card {
     background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 4px solid var(--teal);
-    border-radius: 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
     padding: 22px 24px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
+    box-shadow: var(--shadow-md);
     margin-bottom: 22px;
 }
 
@@ -121,6 +134,7 @@ body {
     margin: 0 0 16px 0;
     font-size: 18px;
     color: var(--slate-900);
+    font-weight: 800;
 }
 
 .campo-grupo {
@@ -129,8 +143,8 @@ body {
 
 label {
     display: block;
-    font-weight: 600;
-    font-size: 13px;
+    font-weight: 700;
+    font-size: 12.5px;
     color: var(--slate-700);
     margin-bottom: 5px;
 }
@@ -141,22 +155,21 @@ select.club-select {
     display: block;
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 8px;
-    font-family: inherit;
-    font-size: 14px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
     color: var(--slate-900);
-    background-color: var(--surface-alt);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    background-color: var(--surface);
+    transition: box-shadow 0.12s ease, background-color 0.12s ease;
 }
 
 input[type="text"]:focus,
 input[type="password"]:focus,
 select.club-select:focus {
     outline: none;
-    border-color: var(--teal);
-    background-color: var(--surface);
-    box-shadow: 0 0 0 3px var(--teal-soft);
+    background-color: var(--accent-yellow);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn-entrar {
@@ -165,25 +178,29 @@ select.club-select:focus {
     justify-content: center;
     gap: 8px;
     padding: 10px 16px;
-    background-color: var(--navy);
+    background-color: var(--teal);
     color: #ffffff;
-    border: none;
-    border-radius: 9px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
     text-decoration: none;
     cursor: pointer;
     min-height: 40px;
-    transition: background-color 0.15s ease, transform 0.1s ease;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
 }
 
 .btn-entrar:hover {
-    background-color: var(--navy-hover);
+    background-color: var(--teal-dark);
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-md);
 }
 
 .btn-entrar:active {
-    transform: scale(0.98);
+    transform: translate(2px, 2px);
+    box-shadow: none;
 }
 
 .btn-crear-cuenta {
@@ -192,26 +209,28 @@ select.club-select:focus {
     justify-content: center;
     padding: 9px 14px;
     background-color: var(--surface);
-    color: var(--slate-700);
-    border: 1.5px solid var(--border);
-    border-radius: 9px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    color: var(--slate-900);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
     text-decoration: none;
     cursor: pointer;
     min-height: 40px;
-    transition: all 0.15s ease;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
 }
 
 .btn-crear-cuenta:hover {
-    border-color: var(--teal);
-    color: var(--teal);
     background-color: var(--surface-alt);
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-md);
 }
 
 .btn-crear-cuenta:active {
-    transform: scale(0.98);
+    transform: translate(2px, 2px);
+    box-shadow: none;
 }
 
 .btn-aprobar {
@@ -219,21 +238,27 @@ select.club-select:focus {
     align-items: center;
     justify-content: center;
     padding: 8px 14px;
-    background-color: var(--teal);
-    color: #ffffff;
-    border: 1.5px solid var(--teal);
-    border-radius: 9px;
-    font-family: inherit;
+    background-color: var(--accent-yellow);
+    color: var(--slate-900);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-mono);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     min-height: 38px;
-    transition: all 0.15s ease;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
 .btn-aprobar:hover {
-    background-color: var(--teal-dark);
-    border-color: var(--teal-dark);
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-aprobar:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
 }
 
 .btn-denegar {
@@ -241,35 +266,42 @@ select.club-select:focus {
     align-items: center;
     justify-content: center;
     padding: 9px 14px;
-    background-color: var(--surface);
+    background-color: var(--danger-bg);
     color: var(--danger-text);
-    border: 1.5px solid #fca5a5;
-    border-radius: 9px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
     cursor: pointer;
     min-height: 40px;
-    transition: all 0.15s ease;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
 .btn-denegar:hover {
-    background-color: var(--danger-bg);
-    border-color: #ef4444;
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-denegar:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
 }
 
 .tabla-wrap {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 10px;
     background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 13.5px;
 }
 
 thead {
@@ -280,17 +312,17 @@ th {
     text-align: left;
     padding: 11px 14px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--slate-600);
-    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.03em;
+    color: var(--slate-900);
+    border-bottom: 2px solid var(--border);
 }
 
 td {
     padding: 12px 14px;
     color: var(--slate-900);
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1.5px solid var(--border);
     vertical-align: middle;
 }
 
@@ -315,27 +347,26 @@ tbody tr:hover {
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    background-color: var(--bg-muted);
-    color: var(--slate-700);
-    border: 1px solid var(--border);
+    background-color: var(--accent-sky);
+    color: var(--slate-900);
+    border: 1.5px solid var(--border);
 }
 
 .vacio-msg {
     margin: 0;
     padding: 16px;
     text-align: center;
-    color: var(--slate-500);
-    font-size: 14px;
+    color: var(--slate-600);
+    font-size: 13.5px;
     background-color: var(--surface-alt);
     border-radius: 8px;
-    border: 1px dashed var(--border);
+    border: 2px dashed var(--border);
 }
 
-/* Modal de confirmación para acciones destructivas */
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.52);
+    background: rgba(23, 22, 20, 0.55);
     display: none;
     align-items: center;
     justify-content: center;
@@ -351,21 +382,22 @@ tbody tr:hover {
     width: 100%;
     max-width: 420px;
     background: var(--surface);
-    border-radius: 14px;
-    border: 1px solid var(--border);
+    border-radius: 12px;
+    border: 2px solid var(--border);
     padding: 22px;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    box-shadow: var(--shadow-md);
 }
 
 .modal-card h3 {
     margin: 0 0 8px 0;
     font-size: 18px;
     color: var(--slate-900);
+    font-weight: 800;
 }
 
 .modal-card p {
     margin: 0 0 18px 0;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--slate-600);
     line-height: 1.45;
 }
