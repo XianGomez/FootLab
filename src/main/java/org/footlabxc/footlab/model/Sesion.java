@@ -3,7 +3,9 @@ package org.footlabxc.footlab.model;
 import jakarta.persistence.*;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "sesiones")
@@ -47,6 +49,29 @@ public class Sesion {
                 break;
             }
         }
+    }
+
+    @ElementCollection
+    private Set<Long> calentamientoIds = new HashSet<>();
+
+    @ElementCollection
+    private Set<Long> vueltaCalmaIds = new HashSet<>();
+
+    public Set<Long> getCalentamientoIds() { return calentamientoIds; }
+    public Set<Long> getVueltaCalmaIds() { return vueltaCalmaIds; }
+
+    public String getBloque(Tarea t) {
+        if (calentamientoIds.contains(t.getId())) return "CALENTAMIENTO";
+        if (vueltaCalmaIds.contains(t.getId())) return "VUELTA_CALMA";
+        return "PARTE_PRINCIPAL";
+    }
+
+    public List<Tarea> getTareasCalentamiento() { return tareasDe("CALENTAMIENTO"); }
+    public List<Tarea> getTareasPrincipales() { return tareasDe("PARTE_PRINCIPAL"); }
+    public List<Tarea> getTareasVueltaCalma() { return tareasDe("VUELTA_CALMA"); }
+
+    private List<Tarea> tareasDe(String bloque) {
+        return tareas.stream().filter(t -> getBloque(t).equals(bloque)).toList();
     }
 
     public Long getId() { return id; }
