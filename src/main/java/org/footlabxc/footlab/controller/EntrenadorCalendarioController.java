@@ -49,9 +49,12 @@ public class EntrenadorCalendarioController {
             Long id,
             String titulo,
             String dificultad,
-            int jugadores
+            int jugadores,
+            String bloque
     ) {
     }
+
+
 
     public record DetalleSesionDto(
             Long id,
@@ -105,7 +108,8 @@ public class EntrenadorCalendarioController {
                     t.getId(),
                     t.getTitulo(),
                     t.getDificultad() != null ? t.getDificultad().name() : "",
-                    t.getJugadores()
+                    t.getJugadores(),
+                    sesion.getBloque(t)
             ));
         }
 

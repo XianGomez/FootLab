@@ -106,6 +106,9 @@ public class SesionService {
             copia.addTarea(tareasOrigen.get(i));
         }
 
+        copia.getCalentamientoIds().addAll(origen.getCalentamientoIds());
+        copia.getVueltaCalmaIds().addAll(origen.getVueltaCalmaIds());
+
         return sesionRepository.save(copia);
     }
 
@@ -162,5 +165,12 @@ public class SesionService {
             }
         }
         sesionRepository.save(sesion);
+    }
+
+    @Transactional
+    public void guardarBloques(Long sesionId, List<Long> calentamiento, List<Long> vuelta) {
+        Sesion sesion = sesionRepository.findById(sesionId).orElseThrow();
+        sesion.getCalentamientoIds().addAll(calentamiento);
+        sesion.getVueltaCalmaIds().addAll(vuelta);
     }
 }

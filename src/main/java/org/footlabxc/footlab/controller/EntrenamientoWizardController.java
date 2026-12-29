@@ -199,6 +199,11 @@ public class EntrenamientoWizardController {
             sesionService.asignarTarea(sesionGuardada.getId(), todasIds.get(i), entrenador.getClub().getId());
         }
 
+        sesionService.guardarBloques(
+                sesionGuardada.getId(),
+                wizard.isIncluirCalentamiento() ? wizard.getCalentamientoIds() : List.of(),
+                wizard.isIncluirVueltaCalma() ? wizard.getVueltaCalmaIds() : List.of());
+
         status.setComplete();
         redirectAttributes.addFlashAttribute("mensaje", "Sesión guardada desde el wizard.");
         return "redirect:/hola";

@@ -55,8 +55,22 @@
     <div class="drawer-body">
         <p id="drawer-notas" class="drawer-notas" style="display:none;"></p>
 
-        <ul id="drawer-tareas" class="drawer-tareas"></ul>
-        <p id="drawer-vacio" class="alerta" style="display:none; background:var(--surface-alt); border-color:var(--border); color:var(--slate-500);">
+        <div id="drawer-bloques" class="drawer-bloques">
+            <div class="drawer-bloque" data-bloque="CALENTAMIENTO">
+                <h3 class="drawer-bloque-titulo">Calentamiento</h3>
+                <ul id="drawer-tareas-calentamiento" class="drawer-tareas"></ul>
+            </div>
+            <div class="drawer-bloque" data-bloque="PARTE_PRINCIPAL">
+                <h3 class="drawer-bloque-titulo">Parte principal</h3>
+                <ul id="drawer-tareas-principal" class="drawer-tareas"></ul>
+            </div>
+            <div class="drawer-bloque" data-bloque="VUELTA_CALMA">
+                <h3 class="drawer-bloque-titulo">Vuelta a la calma</h3>
+                <ul id="drawer-tareas-vuelta" class="drawer-tareas"></ul>
+            </div>
+        </div>
+
+        <p id="drawer-vacio" class="alerta alerta-vacia" style="display:none;">
             Esta sesión no tiene tareas asignadas.
         </p>
 
@@ -127,25 +141,29 @@
             notasEl.style.display = 'none';
         }
 
-        const listaEl = document.getElementById('drawer-tareas');
-        const vacioEl = document.getElementById('drawer-vacio');
-        listaEl.innerHTML = '';
+        const listas = {
+            CALENTAMIENTO: document.getElementById('drawer-tareas-calentamiento'),
+            PARTE_PRINCIPAL: document.getElementById('drawer-tareas-principal'),
+            VUELTA_CALMA: document.getElementById('drawer-tareas-vuelta')
+        };
+        Object.values(listas).forEach(function (lista) { lista.innerHTML = ''; });
 
-        if (data.tareas && data.tareas.length > 0) {
-            vacioEl.style.display = 'none';
-            for (let i = 0; i < data.tareas.length; i++) {
-                const t = data.tareas[i];
-                const li = document.createElement('li');
-                li.className = 'drawer-tarea-item';
-                li.innerHTML = '<div><strong></strong><small></small></div><span class="badge"></span>';
-                li.querySelector('strong').textContent = t.titulo;
-                li.querySelector('small').textContent = t.jugadores + ' jug.';
-                li.querySelector('.badge').textContent = t.dificultad || '-';
-                listaEl.appendChild(li);
-            }
-        } else {
-            vacioEl.style.display = 'block';
-        }
+        const tareas = data.tareas || [];
+        tareas.forEach(function (t) {
+            const li = document.createElement('li');
+            li.className = 'drawer-tarea-item';
+            li.innerHTML = '<div><strong></strong><small></small></div><span class="badge"></span>';
+            li.querySelector('strong').textContent = t.titulo;
+            li.querySelector('small').textContent = t.jugadores + ' jug.';
+            li.querySelector('.badge').textContent = t.dificultad || '-';
+            (listas[t.bloque] || listas.PARTE_PRINCIPAL).appendChild(li);
+        });
+
+        // Oculta los bloques que no tienen tareas
+        Object.values(listas).forEach(function (lista) {
+            lista.parentElement.style.display = lista.children.length ? '' : 'none';
+        });
+        document.getElementById('drawer-vacio').style.display = tareas.length ? 'none' : 'block';
 
         document.getElementById('duplicar-fecha').value = fallbackStart || data.fecha || '';
         document.getElementById('form-duplicar').action = '/entrenador/calendario/sesiones/' + id + '/duplicar';

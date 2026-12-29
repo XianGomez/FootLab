@@ -8,11 +8,14 @@ import org.footlabxc.footlab.model.Tarea;
 import org.footlabxc.footlab.model.Usuario;
 import org.footlabxc.footlab.repository.TareaRepository;
 import org.footlabxc.footlab.repository.UsuarioRepository;
+import org.footlabxc.footlab.service.ImagenHelper;
 import org.footlabxc.footlab.service.TareaPdfImportService;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +58,7 @@ public class TareaController {
         Usuario entrenador = obtenerUsuarioActual(auth);
         List<Tarea> tareas = tareaRepository.findByCreadorIdOrderByIdDesc(entrenador.getId());
         model.addAttribute("tareas", tareas);
+        model.addAttribute("dificultades", Dificultad.values());
         return "entrenador/tareas";
     }
 
@@ -76,8 +80,8 @@ public class TareaController {
         tarea.setPublicada(false);
 
         if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
-            tarea.setImagen(imagenArchivo.getBytes());
-            tarea.setImagenContentType(imagenArchivo.getContentType());
+            tarea.setImagen(ImagenHelper.comprimirJpg(imagenArchivo.getBytes()));
+            tarea.setImagenContentType("image/jpeg");
         }
 
         tareaRepository.save(tarea);
@@ -97,7 +101,7 @@ public class TareaController {
 
         model.addAttribute("tarea", tarea);
         model.addAttribute("dificultades", Dificultad.values());
-        return "entrenador/tarea-nueva";
+        return "entrenador/editar-tarea";
     }
 
     @PostMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -122,8 +126,8 @@ public class TareaController {
         tarea.setDescripcion(formTarea.getDescripcion());
 
         if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
-            tarea.setImagen(imagenArchivo.getBytes());
-            tarea.setImagenContentType(imagenArchivo.getContentType());
+            tarea.setImagen(ImagenHelper.comprimirJpg(imagenArchivo.getBytes()));
+            tarea.setImagenContentType("image/jpeg");
         }
 
         tareaRepository.save(tarea);
@@ -144,8 +148,13 @@ public class TareaController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para eliminar esta tarea");
         }
 
-        tareaRepository.delete(tarea);
-        redirectAttributes.addFlashAttribute("mensaje", "Tarea eliminada.");
+        try {
+            tareaRepository.delete(tarea);
+            tareaRepository.flush();
+            redirectAttributes.addFlashAttribute("mensaje", "Tarea eliminada.");
+        } catch (ObjectOptimisticLockingFailureException | EmptyResultDataAccessException ex) {
+            redirectAttributes.addFlashAttribute("mensaje", "La tarea ya había sido eliminada.");
+        }
         return "redirect:/entrenador/tareas";
     }
 
@@ -173,39 +182,6 @@ public class TareaController {
     public String mostrarImportarPdf(Model model) {
         model.addAttribute("dificultades", Dificultad.values());
         model.addAttribute("loteForm", new TareaLoteForm());
-        return "entrenador/tarea-importar-pdf";
-    }
-
-    @PostMapping(value = "/importar-pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public String procesarImportarPdf(@RequestParam("pdf") MultipartFile pdf,
-                                      Model model) {
-        model.addAttribute("dificultades", Dificultad.values());
-        TareaLoteForm loteForm = new TareaLoteForm();
-
-        if (pdf == null || pdf.isEmpty()) {
-            model.addAttribute("error", "Selecciona un archivo PDF antes de analizar.");
-            model.addAttribute("loteForm", loteForm);
-            return "entrenador/tarea-importar-pdf";
-        }
-
-        if (!esPdf(pdf)) {
-            model.addAttribute("error", "El archivo debe ser un PDF válido.");
-            model.addAttribute("loteForm", loteForm);
-            return "entrenador/tarea-importar-pdf";
-        }
-
-        try {
-            TareaPdfImportService.ResultadoAnalisis analisis = tareaPdfImportService.extraerBorradoresConImagenes(pdf);
-            cargarRevision(analisis, model);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            String detalle = (ex.getCause() != null && ex.getCause().getMessage() != null)
-                    ? ex.getCause().getMessage()
-                    : ex.getMessage();
-            model.addAttribute("loteForm", loteForm);
-            model.addAttribute("error", "No se pudo analizar el PDF con IA: " + detalle);
-        }
-
         return "entrenador/tarea-importar-pdf";
     }
 
@@ -363,8 +339,8 @@ public class TareaController {
 
             byte[] imagenBytes = tareaPdfImportService.obtenerImagenTarea(importId, item.getPaginaOrigen(), i);
             if (imagenBytes != null && imagenBytes.length > 0) {
-                tarea.setImagen(imagenBytes);
-                tarea.setImagenContentType("image/png");
+                tarea.setImagen(ImagenHelper.comprimirJpg(imagenBytes));
+                tarea.setImagenContentType("image/jpeg");
             }
 
             tareaRepository.save(tarea);

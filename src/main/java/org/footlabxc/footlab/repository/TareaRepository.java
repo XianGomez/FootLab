@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TareaRepository extends JpaRepository<Tarea, Long> {
@@ -56,4 +57,6 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
     List<Tarea> findByPublicadaTrue();
 
     List<Tarea> findByCreadorIdOrderByIdDesc(Long id);
+
+    Optional<Tarea> findById(Long id);
 }

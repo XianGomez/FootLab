@@ -50,14 +50,6 @@
             <input type="password" id="password" name="password" required>
         </div>
 
-        <div>
-            <label>Tipo de cuenta:</label>
-            <div class="botones-rol">
-                <button type="button" class="btn-rol" data-rol="ENTRENADOR">Entrenador</button>
-                <button type="button" class="btn-rol activo" data-rol="JUGADOR">Jugador</button>
-            </div>
-        </div>
-
         <button type="submit" class="btn-entrar">Entrar</button>
 
     </form>
@@ -73,18 +65,5 @@
         <a th:href="@{/register}" class="btn-crear-cuenta">Crear nueva cuenta</a>
     </div>
 </div>
-
-<script>
-    const botonesRol = document.querySelectorAll('.btn-rol');
-    const inputRol = document.getElementById('rol');
-
-    botonesRol.forEach(function(boton) {
-        boton.addEventListener('click', function() {
-            botonesRol.forEach(b => b.classList.remove('activo'));
-            this.classList.add('activo');
-            inputRol.value = this.dataset.rol;
-        });
-    });
-</script>
 </body>
 </html>

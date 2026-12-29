@@ -53,6 +53,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    cursor: pointer;
 }
 
 .tarea-card-top {
@@ -86,7 +87,7 @@
 }
 
 .tarea-desc {
-    margin: 0;
+    margin: 0 0 auto;
     font-size: 12.5px;
     color: var(--slate-600);
     line-height: 1.45;
@@ -107,7 +108,6 @@
 }
 
 .tarea-card-footer {
-    margin-top: auto;
     padding-top: 10px;
     border-top: 1.5px solid var(--border);
     display: flex;
@@ -116,7 +116,6 @@
     gap: 8px;
 }
 
-/* Estilos para la vista de creación (tarea-nueva.html) */
 .tarea-form-card {
     max-width: 760px;
     margin: 0 auto;
@@ -170,4 +169,39 @@
     .tarea-form-grid {
         grid-template-columns: 1fr;
     }
+}
+
+.tarea-card-botones {
+    display: flex;
+    gap: 8px;
+}
+
+.tarea-card-botones a {
+    text-decoration: none;
+}
+
+/* Ventana ampliada de una tarea */
+.tarea-dialog {
+    width: min(700px, 92vw);
+    max-height: 90vh;
+    padding: 24px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    cursor: default;
+}
+
+.tarea-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.tarea-dialog img {
+    display: block;
+    max-width: 100%;
+    max-height: 380px;
+    margin: 0 auto;
+}
+
+.tarea-dialog p {
+    white-space: pre-line;
 }

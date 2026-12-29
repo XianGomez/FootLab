@@ -32,6 +32,8 @@ dependencies {
     implementation 'org.springframework.ai:spring-ai-starter-model-google-genai'
     implementation 'org.springframework.ai:spring-ai-pdf-document-reader'
 
+    implementation("net.coobird:thumbnailator:0.4.21")
+
     runtimeOnly 'com.mysql:mysql-connector-j'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
