@@ -58,6 +58,7 @@ public class TareaController {
         Usuario entrenador = obtenerUsuarioActual(auth);
         List<Tarea> tareas = tareaRepository.findByCreadorIdOrderByIdDesc(entrenador.getId());
         model.addAttribute("tareas", tareas);
+        model.addAttribute("dificultades", Dificultad.values());
         return "entrenador/tareas";
     }
 
@@ -100,7 +101,7 @@ public class TareaController {
 
         model.addAttribute("tarea", tarea);
         model.addAttribute("dificultades", Dificultad.values());
-        return "entrenador/tarea-nueva";
+        return "entrenador/editar-tarea";
     }
 
     @PostMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

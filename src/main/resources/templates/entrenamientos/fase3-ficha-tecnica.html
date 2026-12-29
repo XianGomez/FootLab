@@ -26,13 +26,13 @@
             <tr>
                 <th>Auxiliar</th>
                 <td th:text="${sesionWizard.auxiliar}"></td>
-                <th>Fecha</th>
+                <th>Fecha Creación</th>
                 <td th:text="${#temporals.format(sesionWizard.fechaCreacion, 'dd/MM/yyyy')}"></td>
             </tr>
             <tr>
                 <th>Temporada</th>
                 <td th:text="${sesionWizard.temporada}"></td>
-                <th>Día</th>
+                <th>Día Entrenamiento</th>
                 <td th:text="${#temporals.format(sesionWizard.diaEntrenamiento, 'dd/MM/yyyy')}"></td>
             </tr>
             <tr>

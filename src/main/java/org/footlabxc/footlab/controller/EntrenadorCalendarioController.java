@@ -50,7 +50,7 @@ public class EntrenadorCalendarioController {
             String titulo,
             String dificultad,
             int jugadores,
-            String bloque          // ← nuevo (ojo a la coma en la línea anterior)
+            String bloque
     ) {
     }
 
