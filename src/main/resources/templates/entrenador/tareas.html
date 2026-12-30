@@ -35,12 +35,19 @@
             <p>Consulta, filtra y reutiliza tus ejercicios guardados</p>
         </div>
         <div class="panel-actions">
-            <a th:href="@{/entrenamientos/nuevo}" class="btn-crear-cuenta">Nueva sesión</a>
-            <a th:href="@{/entrenador/tareas/nueva}" class="btn-entrar">Crear tarea</a>
-            <a th:href="@{/entrenador/tareas/importar-pdf}" class="btn-entrar">Importar PDF</a>
-            <a th:href="@{/entrenador/workshop}" class="btn-crear-cuenta">Workshop</a>
+            <!-- Crear tareas -->
+            <details class="menu">
+                <summary class="btn-entrar">+ Nueva tarea ▾</summary>
+                <div class="menu-lista">
+                    <a th:href="@{/entrenador/tareas/nueva}">Crear a mano</a>
+                    <a th:href="@{/entrenador/tareas/importar-pdf}">Importar PDF</a>
+                </div>
+            </details>
 
-            <a th:href="@{/hola}" class="btn-crear-cuenta">Volver al calendario</a>
+            <!-- Navegación -->
+            <a th:href="@{/entrenamientos/nuevo}" class="btn-crear-cuenta">Nueva sesión</a>
+            <a th:href="@{/entrenador/workshop}" class="btn-crear-cuenta">Workshop</a>
+            <a th:href="@{/hola}" class="btn-crear-cuenta">Calendario</a>
             <form th:action="@{/logout}" method="post" class="form-inline">
                 <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
             </form>
@@ -173,6 +180,11 @@
     function cerrarModalEliminarTarea() {
         document.getElementById('modal-eliminar-tarea').classList.remove('abierto');
     }
+
+    document.addEventListener('click', function (e) {
+        const menu = document.querySelector('.menu');
+        if (menu && !menu.contains(e.target)) menu.open = false;
+    });
 
     document.addEventListener('DOMContentLoaded', function () {
         const inputTexto = document.getElementById('filtro-texto');
