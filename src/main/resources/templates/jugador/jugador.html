@@ -13,9 +13,6 @@
 <body>
 
 <h1>FootLab - Panel del Jugador</h1>
-<form th:action="@{/logout}" method="post"><button type="submit">Cerrar sesión</button></form>
-<p th:if="${mensaje}" th:text="${mensaje}" role="status"></p>
-<p th:if="${error}" th:text="${error}" role="alert"></p>
 
 <section>
     <h2>1. Registro ANTES del entrenamiento</h2>
@@ -74,6 +71,10 @@
         <button type="submit">Enviar registro post-entreno</button>
     </form>
 </section>
+
+<form th:action="@{/logout}" method="post"><button type="submit">Cerrar sesión</button></form>
+<p th:if="${mensaje}" th:text="${mensaje}" role="status"></p>
+<p th:if="${error}" th:text="${error}" role="alert"></p>
 
 </body>
 </html>
