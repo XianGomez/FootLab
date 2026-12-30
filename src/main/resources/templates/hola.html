@@ -13,6 +13,7 @@
     <header class="panel-header">
         <div>
             <h1>FootLab</h1>
+            <a th:unless="${esEntrenador}" th:href="@{/jugador/borg}" class="btn-entrar">Registrar esfuerzo</a>
             <p th:if="${esEntrenador}">Calendario de sesiones del club</p>
             <p th:unless="${esEntrenador}">Panel de inicio</p>
         </div>

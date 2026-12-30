@@ -53,37 +53,26 @@
             <thead>
             <tr>
                 <th>Disponible</th>
-                <th>Dorsal</th>
                 <th>Jugador</th>
-                <th>Posición</th>
                 <th>Último Borg (0-10)</th>
                 <th>Estado</th>
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td><input type="checkbox" name="jugadoresDisponiblesIds" value="1" checked></td>
-                <td>1</td>
-                <td>Carlos Méndez</td>
-                <td>Portero</td>
-                <td>3</td>
-                <td><span class="badge borg-bajo">Óptimo</span></td>
-            </tr>
-            <tr>
-                <td><input type="checkbox" name="jugadoresDisponiblesIds" value="6" checked></td>
-                <td>6</td>
-                <td>Mateo Ríos</td>
-                <td>Mediocentro</td>
-                <td>6</td>
-                <td><span class="badge borg-medio">Carga media</span></td>
-            </tr>
-            <tr>
-                <td><input type="checkbox" name="jugadoresDisponiblesIds" value="9"></td>
-                <td>9</td>
-                <td>Lucas Fernández</td>
-                <td>Delantero</td>
-                <td>9</td>
-                <td><span class="badge borg-alto">Fatiga alta</span></td>
+            <tr th:each="j : ${jugadores}" th:with="r=${registros.get(j.id)}">
+                <td>
+                    <input type="checkbox" name="jugadoresDisponiblesIds"
+                           th:value="${j.id}"
+                           th:checked="${r != null and r.disponible}">
+                </td>
+                <td th:text="${j.nombre + ' ' + j.apellidos}"></td>
+                <td th:text="${r != null ? r.carga : '-'}"></td>
+                <td>
+                    <span th:if="${r == null}" class="badge">Sin registro</span>
+                    <span th:if="${r != null and r.carga <= 3}" class="badge borg-bajo">Óptimo</span>
+                    <span th:if="${r != null and r.carga > 3 and r.carga <= 6}" class="badge borg-medio">Carga media</span>
+                    <span th:if="${r != null and r.carga > 6}" class="badge borg-alto">Fatiga alta</span>
+                </td>
             </tr>
             </tbody>
         </table>

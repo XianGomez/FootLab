@@ -1,6 +1,7 @@
 package org.footlabxc.footlab.controller;
 
 import org.footlabxc.footlab.model.*;
+import org.footlabxc.footlab.repository.RegistroBorgRepository;
 import org.footlabxc.footlab.repository.TareaRepository;
 import org.footlabxc.footlab.repository.UsuarioRepository;
 import org.footlabxc.footlab.service.SesionService;
@@ -13,10 +14,7 @@ import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Controller
 @RequestMapping("/entrenamientos/nuevo")
@@ -26,13 +24,15 @@ public class EntrenamientoWizardController {
     private final UsuarioRepository usuarioRepository;
     private final TareaRepository tareaRepository;
     private final SesionService sesionService;
+    private final RegistroBorgRepository registroBorgRepository;
 
     public EntrenamientoWizardController(UsuarioRepository usuarioRepository,
                                          TareaRepository tareaRepository,
-                                         SesionService sesionService) {
+                                         SesionService sesionService, RegistroBorgRepository registroBorgRepository) {
         this.usuarioRepository = usuarioRepository;
         this.tareaRepository = tareaRepository;
         this.sesionService = sesionService;
+        this.registroBorgRepository = registroBorgRepository;
     }
 
     @ModelAttribute("sesionWizard")
@@ -75,6 +75,18 @@ public class EntrenamientoWizardController {
         if (wizard.getCategoria() == null && !categoriasEntrenador.isEmpty()) {
             wizard.setCategoria(categoriasEntrenador.get(0));
         }
+
+        Usuario entrenador = buscarEntrenador(auth);
+        List<Usuario> jugadores = usuarioRepository.findByClubAndRol(entrenador.getClub(), Rol.JUGADOR);
+
+        Map<Long, RegistroBorg> registros = new HashMap<>();
+        for (Usuario usuario : jugadores) {
+            registroBorgRepository.findFirstByUsuarioOrderByFechaHoraDesc(usuario)
+                    .ifPresent(registro -> registros.put(usuario.getId(), registro));
+        }
+
+        model.addAttribute("jugadores", jugadores);
+        model.addAttribute("registros", registros);
         return "entrenamientos/fase1-estado-jugadores";
     }
 
