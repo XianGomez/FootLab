@@ -41,6 +41,8 @@ public class Tarea {
     @Column(nullable = false)
     private boolean publicada = false;
 
+    private Long tareaOrigenId;
+
     public Tarea() {
     }
 
@@ -108,4 +110,8 @@ public class Tarea {
     public void setPublicada(boolean publicada) {
         this.publicada = publicada;
     }
+
+    public void setTareaOrigenId(Long tareaOrigenId) { this.tareaOrigenId = tareaOrigenId; }
+
+    public boolean isImportada() { return tareaOrigenId != null; }
 }

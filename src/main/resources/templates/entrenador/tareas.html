@@ -35,10 +35,19 @@
             <p>Consulta, filtra y reutiliza tus ejercicios guardados</p>
         </div>
         <div class="panel-actions">
+            <!-- Crear tareas -->
+            <details class="menu">
+                <summary class="btn-entrar">+ Nueva tarea ▾</summary>
+                <div class="menu-lista">
+                    <a th:href="@{/entrenador/tareas/nueva}">Crear a mano</a>
+                    <a th:href="@{/entrenador/tareas/importar-pdf}">Importar PDF</a>
+                </div>
+            </details>
+
+            <!-- Navegación -->
             <a th:href="@{/entrenamientos/nuevo}" class="btn-crear-cuenta">Nueva sesión</a>
-            <a th:href="@{/entrenador/tareas/nueva}" class="btn-entrar">Crear tarea</a>
-            <a th:href="@{/entrenador/tareas/importar-pdf}" class="btn-entrar">Importar PDF</a>
-            <a th:href="@{/hola}" class="btn-crear-cuenta">Volver al calendario</a>
+            <a th:href="@{/entrenador/workshop}" class="btn-crear-cuenta">Workshop</a>
+            <a th:href="@{/hola}" class="btn-crear-cuenta">Calendario</a>
             <form th:action="@{/logout}" method="post" class="form-inline">
                 <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
             </form>
@@ -115,6 +124,15 @@
                         <a th:href="@{/entrenador/tareas/{id}/editar(id=${t.id})}"
                            class="btn-aprobar">Editar</a>
 
+                        <form th:action="@{/entrenador/tareas/{id}/publicar(id=${t.id})}" method="post" th:unless="${t.publicada or t.importada}">
+                            <button type="submit" class="btn-aprobar">Publicar</button>
+                        </form>
+                        <form th:action="@{/entrenador/tareas/{id}/privatizar(id=${t.id})}"
+                              method="post"
+                              th:if="${t.publicada}">
+                            <button type="submit" class="btn-crear-cuenta">Hacer privada</button>
+                        </form>
+
                         <button type="button" class="btn-denegar"
                                 th:attr="data-id=${t.id},data-titulo=${t.titulo}"
                                 onclick="this.closest('dialog').close(); abrirModalEliminarTarea(this)">
@@ -162,6 +180,11 @@
     function cerrarModalEliminarTarea() {
         document.getElementById('modal-eliminar-tarea').classList.remove('abierto');
     }
+
+    document.addEventListener('click', function (e) {
+        const menu = document.querySelector('.menu');
+        if (menu && !menu.contains(e.target)) menu.open = false;
+    });
 
     document.addEventListener('DOMContentLoaded', function () {
         const inputTexto = document.getElementById('filtro-texto');

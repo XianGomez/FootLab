@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Workshop</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <link rel="stylesheet" th:href="@{/css/tareas.css}">
+</head>
+<body>
+<div class="panel-container">
+    <header class="panel-header">
+        <div>
+            <h1>Workshop</h1>
+            <p>Descubre los ejercicios publicados por otros entrenadores</p>
+        </div>
+        <div class="panel-actions">
+            <a th:href="@{/entrenador/tareas}" class="btn-entrar">Mi biblioteca</a>
+            <a th:href="@{/hola}" class="btn-crear-cuenta">Volver al calendario</a>
+            <form th:action="@{/logout}" method="post" class="form-inline">
+                <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <section class="panel-card">
+        <div class="biblioteca-toolbar">
+            <div class="biblioteca-filtros">
+                <input type="search" id="filtro-texto" placeholder="Buscar por título, objetivo o descripción...">
+                <select id="filtro-dificultad" aria-label="Filtrar por dificultad">
+                    <option value="">Todas las dificultades</option>
+                    <option th:each="dif : ${dificultades}"
+                            th:value="${dif.name()}"
+                            th:text="${dif.name()}"></option>
+                </select>
+            </div>
+            <span class="badge" id="contador-tareas" th:text="${#lists.size(tareasPublicadas)} + ' tareas'">0 tareas</span>
+        </div>
+
+        <div class="biblioteca-grid" th:if="${!#lists.isEmpty(tareasPublicadas)}">
+            <article class="tarea-card"
+                     th:each="t : ${tareasPublicadas}"
+                     th:attr="data-titulo=${t.titulo},
+                              data-objetivo=${t.objectivos},
+                              data-desc=${t.descripcion},
+                              data-dificultad=${t.dificultad}">
+                <div class="tarea-card-top">
+                    <h3 th:text="${t.titulo}">Título</h3>
+                    <span class="badge" th:text="${t.dificultad}">MEDIO</span>
+                </div>
+
+                <div class="tarea-meta-fila">
+                    <span th:text="${t.jugadores + ' jugadores'}">10 jugadores</span>
+                    <span>·</span>
+                    <span th:text="${'Por ' + t.creador.nombre}">Por alguien</span>
+                </div>
+
+                <p class="tarea-objetivo" th:text="${t.objectivos}">Objetivo</p>
+                <p class="tarea-desc" th:text="${t.descripcion}">Descripción</p>
+
+                <img th:if="${t.imagen != null and #arrays.length(t.imagen) > 0}"
+                     th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                     alt="Esquema de la tarea"
+                     class="tarea-thumb">
+
+                <div class="tarea-card-footer">
+                    <span class="badge" th:text="'#' + ${t.id}">#1</span>
+                </div>
+
+                <dialog class="tarea-dialog">
+                    <h2 th:text="${t.titulo}"></h2>
+                    <p th:text="${t.jugadores + ' jugadores · ' + t.dificultad + ' · Por ' + t.creador.nombre}"></p>
+
+                    <img th:if="${t.imagen != null and #arrays.length(t.imagen) > 0}"
+                         th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                         alt="Esquema de la tarea">
+
+                    <h3>Objetivos</h3>
+                    <p th:text="${t.objectivos}"></p>
+
+                    <h3>Descripción</h3>
+                    <p th:text="${t.descripcion}"></p>
+
+                    <div class="tarea-card-botones">
+                        <button type="button" class="btn-crear-cuenta"
+                                onclick="this.closest('dialog').close()">Cerrar</button>
+                        <form th:action="@{/entrenador/workshop/{id}/importar(id=${t.id})}"
+                              method="post"
+                              th:if="${t.creador.id != usuarioId}">
+                            <button type="submit" class="btn-aprobar">Importar</button>
+                        </form>
+                    </div>
+                </dialog>
+            </article>
+        </div>
+
+        <p class="vacio-msg" th:if="${#lists.isEmpty(tareasPublicadas)}">
+            Todavía no hay tareas publicadas.
+        </p>
+        <p class="vacio-msg" id="sin-resultados" style="display:none;">
+            No hay tareas que coincidan con el filtro actual.
+        </p>
+    </section>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const inputTexto = document.getElementById('filtro-texto');
+        const selectDif = document.getElementById('filtro-dificultad');
+        const cards = Array.from(document.querySelectorAll('.tarea-card'));
+        const contador = document.getElementById('contador-tareas');
+        const sinResultados = document.getElementById('sin-resultados');
+
+        function filtrar() {
+            const q = inputTexto.value.trim().toLowerCase();
+            const dif = selectDif.value;
+            let visibles = 0;
+
+            cards.forEach(function (c) {
+                const texto = (c.dataset.titulo + ' ' + c.dataset.objetivo + ' ' + c.dataset.desc).toLowerCase();
+                const mostrar = (!q || texto.includes(q)) && (!dif || c.dataset.dificultad === dif);
+                c.style.display = mostrar ? '' : 'none';
+                if (mostrar) visibles++;
+            });
+
+            contador.textContent = visibles + ' tareas';
+            sinResultados.style.display = (cards.length > 0 && visibles === 0) ? 'block' : 'none';
+        }
+
+        inputTexto.addEventListener('input', filtrar);
+        selectDif.addEventListener('change', filtrar);
+
+        cards.forEach(function (card) {
+            card.addEventListener('click', function (e) {
+                if (e.target.closest('button, a, dialog')) return;
+                card.querySelector('dialog').showModal();
+            });
+        });
+    });
+</script>
+</body>
+</html>
