@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -155,6 +156,44 @@ public class TareaController {
         } catch (ObjectOptimisticLockingFailureException | EmptyResultDataAccessException ex) {
             redirectAttributes.addFlashAttribute("mensaje", "La tarea ya había sido eliminada.");
         }
+        return "redirect:/entrenador/tareas";
+    }
+
+    @PostMapping("/{id}/publicar")
+    public String publicarTarea(@PathVariable("id") Long id, Authentication auth, RedirectAttributes redirectAttributes) {
+        Usuario usuario = obtenerUsuarioActual(auth);
+        Tarea tarea = tareaRepository.findById(id).orElseThrow();
+
+        if (!tarea.getCreador().getId().equals(usuario.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        if (tarea.isImportada()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        tarea.setPublicada(true);
+        tareaRepository.save(tarea);
+        redirectAttributes.addFlashAttribute("mensaje", "Tarea publicada con éxito.");
+        return "redirect:/entrenador/tareas";
+    }
+
+    @PostMapping("/{id}/privatizar")
+    public String privatizarTarea(@PathVariable("id") Long id, Authentication auth, RedirectAttributes redirectAttributes) {
+        Usuario usuario = obtenerUsuarioActual(auth);
+        Tarea tarea = tareaRepository.findById(id).orElseThrow();
+
+        if(!tarea.getCreador().getId().equals(usuario.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        if (tarea.isImportada()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        tarea.setPublicada(false);
+        tareaRepository.save(tarea);
+        redirectAttributes.addFlashAttribute("mensaje", "Tarea privatizada con éxito.");
         return "redirect:/entrenador/tareas";
     }
 

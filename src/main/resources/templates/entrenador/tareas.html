@@ -38,6 +38,8 @@
             <a th:href="@{/entrenamientos/nuevo}" class="btn-crear-cuenta">Nueva sesión</a>
             <a th:href="@{/entrenador/tareas/nueva}" class="btn-entrar">Crear tarea</a>
             <a th:href="@{/entrenador/tareas/importar-pdf}" class="btn-entrar">Importar PDF</a>
+            <a th:href="@{/entrenador/workshop}" class="btn-crear-cuenta">Workshop</a>
+
             <a th:href="@{/hola}" class="btn-crear-cuenta">Volver al calendario</a>
             <form th:action="@{/logout}" method="post" class="form-inline">
                 <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
@@ -114,6 +116,15 @@
 
                         <a th:href="@{/entrenador/tareas/{id}/editar(id=${t.id})}"
                            class="btn-aprobar">Editar</a>
+
+                        <form th:action="@{/entrenador/tareas/{id}/publicar(id=${t.id})}" method="post" th:unless="${t.publicada or t.importada}">
+                            <button type="submit" class="btn-aprobar">Publicar</button>
+                        </form>
+                        <form th:action="@{/entrenador/tareas/{id}/privatizar(id=${t.id})}"
+                              method="post"
+                              th:if="${t.publicada}">
+                            <button type="submit" class="btn-crear-cuenta">Hacer privada</button>
+                        </form>
 
                         <button type="button" class="btn-denegar"
                                 th:attr="data-id=${t.id},data-titulo=${t.titulo}"
