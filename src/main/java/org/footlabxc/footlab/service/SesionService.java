@@ -173,4 +173,14 @@ public class SesionService {
         sesion.getCalentamientoIds().addAll(calentamiento);
         sesion.getVueltaCalmaIds().addAll(vuelta);
     }
+
+    @Transactional
+    public void actualizarSesion(Long sesionId, Long clubId,
+                                 String titulo, LocalTime horaInicio, String notas) {
+        Sesion sesion = obtenerSesionDelClub(sesionId, clubId);
+        sesion.setTitulo(titulo);
+        sesion.setHoraInicio(horaInicio);
+        sesion.setNotas(notas);
+
+    }
 }

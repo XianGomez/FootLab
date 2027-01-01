@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -238,5 +239,29 @@ public class EntrenadorCalendarioController {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
         return "redirect:/hola";
+    }
+
+    @PostMapping("/sesiones/{sesionId}/editar")
+    public String editarSesion(@PathVariable Long sesionId,
+                               @RequestParam String titulo,
+                               @RequestParam(required = false)
+                               @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaInicio,
+                               @RequestParam(required = false) String notas,
+                               Authentication auth,
+                               RedirectAttributes redirectAttributes) {
+        Usuario entrenador = usuarioRepository.findByUsername(auth.getName()).orElse(null);
+        if (entrenador == null || entrenador.getClub() == null) {
+            redirectAttributes.addFlashAttribute("error", "No tienes un club asignado.");
+            return "redirect:/hola";
+        }
+
+        try {
+            sesionService.actualizarSesion(sesionId, entrenador.getClub().getId(),
+                    titulo, horaInicio, notas);
+            redirectAttributes.addFlashAttribute("mensaje", "Sesión actualizada.");
+        } catch (IllegalArgumentException | SecurityException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/entrenador/calendario/sesiones/" + sesionId;
     }
 }
