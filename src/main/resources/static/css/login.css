@@ -3,9 +3,13 @@
 }
 
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-  color: #1e293b;
+  font-family: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background-color: #f6f0e4;
+  background-image:
+          linear-gradient(to right, rgba(23, 22, 20, 0.08) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(23, 22, 20, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: #171614;
   margin: 0;
   min-height: 100vh;
   display: flex;
@@ -16,34 +20,34 @@ body {
 }
 
 h1 {
-  color: #0f766e;
+  color: #171614;
   font-size: 32px;
+  font-weight: 800;
   margin: 0 0 6px 0;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.03em;
 }
 
 p {
-  color: #64748b;
+  color: #4d483f;
   margin: 0 0 22px 0;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .caja {
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-top: 5px solid #0f766e;
+  background-color: #fbf8f1;
+  border: 2px solid #171614;
   border-radius: 12px;
   padding: 28px 30px;
   width: 100%;
-  max-width: 360px;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  max-width: 380px;
+  box-shadow: 5px 5px 0 #171614;
 }
 
 label {
   display: block;
-  font-weight: 600;
-  font-size: 13px;
-  color: #334155;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: #171614;
   margin-bottom: 5px;
 }
 
@@ -53,24 +57,22 @@ input[type="password"] {
   width: 100%;
   padding: 10px 12px;
   margin-bottom: 16px;
-  border: 1px solid #cbd5e1;
+  border: 2px solid #171614;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 14px;
-  color: #1e293b;
-  background-color: #f8fafc;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-size: 13.5px;
+  color: #171614;
+  background-color: #ffffff;
+  transition: box-shadow 0.12s ease, background-color 0.12s ease;
 }
 
 input[type="text"]:focus,
 input[type="password"]:focus {
   outline: none;
-  border-color: #0f766e;
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  background-color: #f7dc6f;
+  box-shadow: 2px 2px 0 #171614;
 }
 
-/* Dos botones en la misma línea */
 .botones-rol {
   display: flex;
   gap: 10px;
@@ -78,71 +80,73 @@ input[type="password"]:focus {
   margin-bottom: 18px;
 }
 
-/* Estado normal (no seleccionado) */
 .btn-rol {
   flex: 1;
   padding: 10px;
-  background-color: #f1f5f9;
-  color: #475569;
-  border: 2px solid #cbd5e1;
+  background-color: #f3ede0;
+  color: #171614;
+  border: 2px solid #171614;
   border-radius: 8px;
+  box-shadow: 2px 2px 0 #171614;
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
 }
 
 .btn-rol:hover {
-  border-color: #0f766e;
-  color: #0f766e;
+  background-color: #ebe3d3;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #171614;
 }
 
-/* Efecto visual cuando está seleccionado */
 .btn-rol.activo {
-  background-color: #0f766e;
-  color: #ffffff;
-  border-color: #0f766e;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
-  transform: translateY(-1px);
+  background-color: #f7dc6f;
+  color: #171614;
+  border-color: #171614;
+  box-shadow: 3px 3px 0 #171614;
+  transform: translate(-1px, -1px);
 }
 
-/* Botón de enviar (Entrar) */
 .btn-entrar {
   display: block;
   width: 100%;
   padding: 11px;
-  background-color: #0f172a;
+  background-color: #e85d2a;
   color: #ffffff;
-  border: none;
+  border: 2px solid #171614;
   border-radius: 8px;
+  box-shadow: 3px 3px 0 #171614;
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14.5px;
+  font-weight: 800;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
 }
 
 .btn-entrar:hover {
-  background-color: #1e293b;
+  background-color: #c94718;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #171614;
 }
 
 .btn-entrar:active {
-  transform: scale(0.98);
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }
-/* Sección de registro dentro de .caja */
+
 .registro-seccion {
   margin-top: 22px;
 }
 
-/* Línea divisoria con la misma paleta #cbd5e1 y #64748b */
 .separador {
   display: flex;
   align-items: center;
   text-align: center;
-  color: #64748b;
-  font-size: 13px;
-  font-weight: 600;
+  color: #4d483f;
+  font-size: 12.5px;
+  font-weight: 700;
   margin-bottom: 18px;
 }
 
@@ -150,96 +154,92 @@ input[type="password"]:focus {
 .separador::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid #cbd5e1;
+  border-bottom: 2px solid #171614;
 }
 
 .separador span {
   padding: 0 12px;
 }
 
-/* Título adaptado al color principal #1e293b */
 .registro-titulo {
-  font-size: 16px;
-  font-weight: 700;
-  color: #1e293b;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #171614;
   margin: 0 0 6px 0;
 }
 
-/* Texto secundario adaptado a #64748b */
 .registro-texto {
   font-size: 13px;
-  color: #64748b;
+  color: #4d483f;
   margin: 0 0 16px 0;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-/* Botón secundario estilo .btn-rol / .btn-entrar */
 .btn-crear-cuenta {
   display: block;
   width: 100%;
   text-align: center;
   padding: 10px 12px;
-  background-color: #f1f5f9;
-  color: #334155;
-  border: 2px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #171614;
+  border: 2px solid #171614;
   border-radius: 8px;
+  box-shadow: 2px 2px 0 #171614;
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
 }
 
 .btn-crear-cuenta:hover {
-  border-color: #0f766e;
-  color: #0f766e;
-  background-color: #ffffff;
+  background-color: #f3ede0;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #171614;
 }
 
 .btn-crear-cuenta:active {
-  transform: scale(0.98);
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }
 
 .alerta-exito {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 13px;
-  color: #334155;
+  color: #165b33;
   margin-bottom: 12px;
 }
-
 
 .aviso-login {
   padding: 11px 14px;
   border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 1.45;
   margin-bottom: 16px;
-  border: 1px solid transparent;
+  border: 2px solid #171614;
+  box-shadow: 2px 2px 0 #171614;
 }
 
 .aviso-ok {
-  background-color: #f0fdfa;
-  border-color: #99f6e4;
-  color: #115e59;
+  background-color: #dff2e6;
+  color: #165b33;
 }
 
 .aviso-pendiente {
-  background-color: #fefce8;
-  border-color: #fde047;
-  color: #854d0e;
+  background-color: #f7dc6f;
+  color: #171614;
 }
 
 .aviso-error {
-  background-color: #fef2f2;
-  border-color: #fecaca;
-  color: #991b1b;
+  background-color: #fde2dc;
+  color: #8f1d14;
 }
 
 .aviso-usuario {
   margin-top: 6px;
-  font-weight: 500;
-  color: #0f172a;
+  font-weight: 600;
+  color: #171614;
 }

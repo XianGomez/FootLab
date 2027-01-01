@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Inicio</title>
+
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+
+</head>
+<body>
+    <div class="panel-card">
+        <div th:if="${mensaje}" th:text="${mensaje}" class="badge"></div>
+        <form th:action="@{/jugador/borg}" method="post">
+            <label for="carga">¿Como de duro fue el entrenamiento? (0-10)</label>
+            <input type="number" id="carga" name="carga" min="0" max="10" required class="pa">
+            <div>
+                <p>¿Estás disponible para el próximo entrenamiento?</p>
+                <label><input type="radio" name="disponible" value="true" required> Sí</label>
+                <label><input type="radio" name="disponible" value="false"> No</label>
+
+            </div>
+            <button type="submit" class="btn-aprobar">Guardar</button>
+        </form>
+    </div>
+</body>
+</html>

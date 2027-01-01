@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Ficha de sesión</title>
+    <link rel="stylesheet" th:href="@{/css/entrenamiento.css}">
+</head>
+<body>
+<div class="contenedor">
+    <div th:if="${mensaje}" class="aviso aviso-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="aviso aviso-error" th:text="${error}"></div>
+
+    <h1 th:text="${sesion.titulo}"></h1>
+
+    <div class="ficha-tecnica">
+        <table class="tabla-ficha">
+            <tr>
+                <th style="width:14%;">Entrenador</th>
+                <td style="width:36%;" th:text="${entrenador.nombre + ' ' + entrenador.apellidos}"></td>
+                <th style="width:14%;">Categoría</th>
+                <td style="width:36%;" th:text="${sesion.diaEntrenamiento.categoria}"></td>
+            </tr>
+            <tr>
+                <th>Club</th>
+                <td th:text="${sesion.diaEntrenamiento.club.nombre}"></td>
+                <th>Día</th>
+                <td th:text="${#temporals.format(sesion.diaEntrenamiento.fecha, 'dd/MM/yyyy') + (sesion.horaInicio != null ? ' · ' + sesion.horaInicio : '')}"></td>
+            </tr>
+            <tr>
+                <th>Notas</th>
+                <td colspan="3" th:text="${sesion.notas != null ? sesion.notas : '-'}"></td>
+            </tr>
+        </table>
+
+        <!-- Calentamiento -->
+        <th:block th:unless="${#lists.isEmpty(sesion.tareasCalentamiento)}">
+            <div class="franja-amarilla">CALENTAMIENTO</div>
+            <table class="tabla-ficha" th:each="t, iter : ${sesion.tareasCalentamiento}">
+                <tr>
+                    <th style="width:14%;" th:text="'Ejercicio ' + ${iter.count}"></th>
+                    <td colspan="5" th:text="${t.titulo}"></td>
+                </tr>
+                <tr>
+                    <th>Dificultad</th>
+                    <td th:text="${t.dificultad}"></td>
+                    <th>Jugadores</th>
+                    <td th:text="${t.jugadores}"></td>
+                    <th>Objetivos</th>
+                    <td th:text="${t.objectivos}"></td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="celda-grafico">
+                        <img th:if="${t.imagen != null}"
+                             th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                             alt="Gráfico de la tarea" class="img-tarea">
+                        <span th:if="${t.imagen == null}">Sin gráfico</span>
+                    </td>
+                    <td colspan="4" class="celda-alta">
+                        <strong>Descripción:</strong>
+                        <p th:text="${t.descripcion}"></p>
+                    </td>
+                </tr>
+            </table>
+        </th:block>
+
+        <!-- Parte principal -->
+        <th:block th:unless="${#lists.isEmpty(sesion.tareasPrincipales)}">
+            <div class="franja-amarilla">PARTE PRINCIPAL</div>
+            <table class="tabla-ficha" th:each="t, iter : ${sesion.tareasPrincipales}">
+                <tr>
+                    <th style="width:14%;" th:text="'Ejercicio ' + ${iter.count}"></th>
+                    <td colspan="5" th:text="${t.titulo}"></td>
+                </tr>
+                <tr>
+                    <th>Dificultad</th>
+                    <td th:text="${t.dificultad}"></td>
+                    <th>Jugadores</th>
+                    <td th:text="${t.jugadores}"></td>
+                    <th>Objetivos</th>
+                    <td th:text="${t.objectivos}"></td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="celda-grafico">
+                        <img th:if="${t.imagen != null}"
+                             th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                             alt="Gráfico de la tarea" class="img-tarea">
+                        <span th:if="${t.imagen == null}">Sin gráfico</span>
+                    </td>
+                    <td colspan="4" class="celda-alta">
+                        <strong>Descripción:</strong>
+                        <p th:text="${t.descripcion}"></p>
+                    </td>
+                </tr>
+            </table>
+        </th:block>
+
+        <!-- Vuelta a la calma -->
+        <th:block th:unless="${#lists.isEmpty(sesion.tareasVueltaCalma)}">
+            <div class="franja-amarilla">VUELTA A LA CALMA</div>
+            <table class="tabla-ficha" th:each="t, iter : ${sesion.tareasVueltaCalma}">
+                <tr>
+                    <th style="width:14%;" th:text="'Ejercicio ' + ${iter.count}"></th>
+                    <td colspan="5" th:text="${t.titulo}"></td>
+                </tr>
+                <tr>
+                    <th>Dificultad</th>
+                    <td th:text="${t.dificultad}"></td>
+                    <th>Jugadores</th>
+                    <td th:text="${t.jugadores}"></td>
+                    <th>Objetivos</th>
+                    <td th:text="${t.objectivos}"></td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="celda-grafico">
+                        <img th:if="${t.imagen != null}"
+                             th:src="@{/entrenador/tareas/{id}/imagen(id=${t.id})}"
+                             alt="Gráfico de la tarea" class="img-tarea">
+                        <span th:if="${t.imagen == null}">Sin gráfico</span>
+                    </td>
+                    <td colspan="4" class="celda-alta">
+                        <strong>Descripción:</strong>
+                        <p th:text="${t.descripcion}"></p>
+                    </td>
+                </tr>
+            </table>
+        </th:block>
+
+        <table class="tabla-ficha" th:if="${#lists.isEmpty(sesion.tareas)}">
+            <tr><td>Sin tareas asignadas.</td></tr>
+        </table>
+    </div>
+
+    <details class="editar-sesion">
+        <summary>Editar sesión</summary>
+        <form th:action="@{/entrenador/calendario/sesiones/{id}/editar(id=${sesion.id})}" method="post">
+            <div class="campo-grupo">
+                <label for="titulo">Título</label>
+                <input type="text" id="titulo" name="titulo" th:value="${sesion.titulo}" required>
+            </div>
+            <div class="campo-grupo">
+                <label for="horaInicio">Hora de inicio</label>
+                <input type="time" id="horaInicio" name="horaInicio" th:value="${sesion.horaInicio}">
+            </div>
+            <div class="campo-grupo">
+                <label for="notas">Notas</label>
+                <textarea id="notas" name="notas" rows="3" th:text="${sesion.notas}"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primario">Guardar cambios</button>
+        </form>
+    </details>
+
+    <div class="acciones">
+        <a th:href="@{/hola}" class="btn">Volver al calendario</a>
+        <div class="acciones-derecha">
+            <button type="button" class="btn btn-primario" onclick="window.print()">Imprimir / PDF</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
