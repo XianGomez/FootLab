@@ -14,8 +14,7 @@
             <p>Panel de administración — clubes, solicitudes pendientes y usuarios</p>
         </div>
         <div class="panel-actions">
-            <a th:href="@{/hola}" class="btn-crear-cuenta">Inicio</a>
-            <form th:action="@{/logout}" method="post" class="form-inline">
+            <a th:href="@{/perfil}" class="btn-crear-cuenta">Mi perfil</a>            <form th:action="@{/logout}" method="post" class="form-inline">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
             </form>
