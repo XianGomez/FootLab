@@ -43,6 +43,11 @@ public class Usuario {
     @Column(nullable = false)
     private Rol rol;
 
+    @Column(name = "foto", columnDefinition = "LONGBLOB")
+    private byte[] foto;
+
+    private String imagenContentType;
+
     public Usuario() {}
 
     public Long getId() { return id; }
@@ -76,5 +81,21 @@ public class Usuario {
 
     public void setEstado(EstadoUsuario estado) {
         this.estado = estado;
+    }
+
+    public byte[] getFoto() {
+        return foto;
+    }
+
+    public String getImagenContentType() {
+        return imagenContentType;
+    }
+
+    public void setFoto(byte[] foto) {
+        this.foto = foto;
+    }
+
+    public void setImagenContentType(String imagenContentType) {
+        this.imagenContentType = imagenContentType;
     }
 }

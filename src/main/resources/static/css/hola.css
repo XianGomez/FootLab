@@ -261,3 +261,22 @@
         transform: translateY(0);
     }
 }
+
+.perfil-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    overflow: hidden;
+    text-decoration: none;
+    font-size: 22px;
+}
+
+.perfil-icono img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
