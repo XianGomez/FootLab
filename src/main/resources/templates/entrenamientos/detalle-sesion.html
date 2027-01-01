@@ -8,6 +8,9 @@
 </head>
 <body>
 <div class="contenedor">
+    <div th:if="${mensaje}" class="aviso aviso-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="aviso aviso-error" th:text="${error}"></div>
+
     <h1 th:text="${sesion.titulo}"></h1>
 
     <div class="ficha-tecnica">
@@ -127,6 +130,25 @@
             <tr><td>Sin tareas asignadas.</td></tr>
         </table>
     </div>
+
+    <details class="editar-sesion">
+        <summary>Editar sesión</summary>
+        <form th:action="@{/entrenador/calendario/sesiones/{id}/editar(id=${sesion.id})}" method="post">
+            <div class="campo-grupo">
+                <label for="titulo">Título</label>
+                <input type="text" id="titulo" name="titulo" th:value="${sesion.titulo}" required>
+            </div>
+            <div class="campo-grupo">
+                <label for="horaInicio">Hora de inicio</label>
+                <input type="time" id="horaInicio" name="horaInicio" th:value="${sesion.horaInicio}">
+            </div>
+            <div class="campo-grupo">
+                <label for="notas">Notas</label>
+                <textarea id="notas" name="notas" rows="3" th:text="${sesion.notas}"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primario">Guardar cambios</button>
+        </form>
+    </details>
 
     <div class="acciones">
         <a th:href="@{/hola}" class="btn">Volver al calendario</a>

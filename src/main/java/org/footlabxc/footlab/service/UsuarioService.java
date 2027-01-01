@@ -2,6 +2,7 @@ package org.footlabxc.footlab.service;
 
 import org.footlabxc.footlab.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UsuarioService {

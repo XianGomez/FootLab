@@ -23,6 +23,9 @@
             <form th:action="@{/logout}" method="post" class="form-inline">
                 <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
             </form>
+            <a th:href="@{/perfil}" class="perfil-icono" title="Mi perfil">
+                <img th:src="@{/perfil/foto}" alt="Mi perfil" onerror="this.replaceWith('👤')">
+            </a>
         </div>
     </header>
 

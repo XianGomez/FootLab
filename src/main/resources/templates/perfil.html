@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootLab - Mi perfil</title>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+</head>
+<body>
+<div class="panel-container">
+    <header class="panel-header">
+        <div>
+            <h1>Mi perfil</h1>
+            <p>Gestiona tu foto, tus datos personales y la seguridad de tu cuenta.</p>
+        </div>
+        <div class="panel-actions">
+            <a th:href="@{/hola}" class="btn-crear-cuenta">Volver</a>
+            <form th:action="@{/logout}" method="post" class="form-inline">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="btn-denegar">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${mensaje}" class="alerta alerta-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+    <div class="panel-grid">
+        <!-- Columna izquierda: Identidad y foto -->
+        <aside class="panel-card perfil-resumen">
+            <form th:action="@{/perfil/foto}" method="post" enctype="multipart/form-data" class="perfil-avatar-form">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <label class="avatar" title="Cambiar foto de perfil">
+                    <img th:if="${usuario.foto != null}" th:src="@{/perfil/foto}" alt="Foto de perfil">
+                    <span th:if="${usuario.foto == null}" class="avatar-vacio">👤</span>
+                    <span class="avatar-lapiz">✏️</span>
+                    <input type="file" name="archivo" accept="image/png, image/jpeg" onchange="this.form.submit()">
+                </label>
+                <span class="perfil-hint">Haz clic en la foto para cambiarla (PNG o JPG)</span>
+            </form>
+
+            <h2 class="perfil-nombre" th:text="${usuario.nombre + ' ' + usuario.apellidos}">Nombre Apellidos</h2>
+            <p class="perfil-username" th:text="'@' + ${usuario.username}">@usuario</p>
+            <div class="perfil-badges">
+                <span class="badge" th:text="${usuario.rol}">ROL</span>
+            </div>
+        </aside>
+
+        <!-- Columna derecha: Formularios -->
+        <main>
+            <section class="panel-card">
+                <h2>Editar mis datos</h2>
+                <form th:action="@{/perfil}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="campo-grupo">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" name="nombre" th:value="${usuario.nombre}" autocomplete="given-name" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="apellidos">Apellidos</label>
+                        <input type="text" id="apellidos" name="apellidos" th:value="${usuario.apellidos}" autocomplete="family-name" required>
+                    </div>
+
+                    <button type="submit" class="btn-entrar">Guardar datos</button>
+                </form>
+            </section>
+
+            <section class="panel-card">
+                <h2>Cambiar contraseña</h2>
+                <form th:action="@{/perfil/password}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="campo-grupo">
+                        <label for="actual">Contraseña actual</label>
+                        <input type="password" id="actual" name="actual" autocomplete="current-password" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="nueva">Nueva contraseña</label>
+                        <input type="password" id="nueva" name="nueva" minlength="6" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="repetida">Repite la nueva contraseña</label>
+                        <input type="password" id="repetida" name="repetida" minlength="6" autocomplete="new-password" required>
+                    </div>
+
+                    <button type="submit" class="btn-entrar">Cambiar contraseña</button>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
