@@ -432,17 +432,23 @@ tbody tr:hover {
     }
 }
 
- .avatar {
-     position: relative;
-     display: block;
-     width: 120px;
-     height: 120px;
-     border: 2px solid var(--border);
-     border-radius: 50%;
-     overflow: hidden;
-     cursor: pointer;
- }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar {
+    position: relative;
+    display: block;
+    width: 120px;
+    height: 120px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .avatar-vacio,
 .avatar-lapiz {
     position: absolute;
@@ -451,18 +457,29 @@ tbody tr:hover {
     align-items: center;
     justify-content: center;
 }
-.avatar-vacio { font-size: 56px; }
+
+.avatar-vacio {
+    font-size: 56px;
+}
+
 .avatar-lapiz {
     font-size: 30px;
     background: rgba(0, 0, 0, 0.5);
     opacity: 0;
     transition: opacity 0.2s;
 }
+
 .avatar:hover .avatar-lapiz,
-.avatar:focus-within .avatar-lapiz { opacity: 1; }
+.avatar:focus-within .avatar-lapiz {
+    opacity: 1;
+}
 
-.avatar input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-
+.avatar input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
 
 .perfil-resumen {
     text-align: center;
