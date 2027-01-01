@@ -9,4 +9,7 @@ import java.util.Optional;
 
 public interface RegistroBorgRepository extends JpaRepository<RegistroBorg, Long> {
     Optional<RegistroBorg> findFirstByUsuarioOrderByFechaHoraDesc(Usuario usuario);
+
+    void deleteByUsuario(Usuario usuario);
+
 }

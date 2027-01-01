@@ -61,4 +61,7 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
     Optional<Tarea> findById(Long id);
 
     boolean existsByCreadorIdAndTareaOrigenId(Long creadorId, Long tareaOrigenId);
+
+    boolean existsByCreadorId(Long creadorId);
+
 }

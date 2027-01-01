@@ -9,5 +9,8 @@ import java.util.Optional;
 
 public interface DiaEntrenamientoRepository extends JpaRepository<DiaEntrenamiento, Long> {
     List<DiaEntrenamiento> findByClubId(Long clubId);
+
     Optional<DiaEntrenamiento> findByClubIdAndFecha(Long clubId, LocalDate fecha);
+
+    boolean existsByEntrenadorId(Long entrenadorId);
 }

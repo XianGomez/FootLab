@@ -11,11 +11,12 @@
     <header class="panel-header">
         <div>
             <h1>FootLab</h1>
-            <p>Panel de administración — clubes y solicitudes pendientes</p>
+            <p>Panel de administración — clubes, solicitudes pendientes y usuarios</p>
         </div>
         <div class="panel-actions">
             <a th:href="@{/hola}" class="btn-crear-cuenta">Inicio</a>
             <form th:action="@{/logout}" method="post" class="form-inline">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <button type="submit" class="btn-crear-cuenta">Cerrar sesión</button>
             </form>
         </div>
@@ -29,13 +30,36 @@
             <section class="panel-card">
                 <h2>Crear club</h2>
                 <form th:action="@{/admin/clubes}" th:object="${club}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <div class="campo-grupo">
                         <label for="nombre">Nombre del club</label>
                         <input type="text" id="nombre" th:field="*{nombre}" placeholder="Ej. Club Deportivo Imaginario" required>
                     </div>
-
                     <button type="submit" class="btn-entrar">Guardar club</button>
                 </form>
+            </section>
+
+            <section class="panel-card">
+                <h2>Clubes registrados</h2>
+                <div class="tabla-wrap" th:if="${clubes != null and !#lists.isEmpty(clubes)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${clubes}">
+                            <td th:text="${c.id}"></td>
+                            <td th:text="${c.nombre}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="vacio-msg" th:if="${clubes == null or #lists.isEmpty(clubes)}">
+                    Todavía no hay clubes creados.
+                </p>
             </section>
         </aside>
 
@@ -62,9 +86,11 @@
                             <td>
                                 <div class="celda-acciones">
                                     <form th:action="@{/admin/usuarios/{id}/aprobar(id=${u.id})}" method="post" class="form-inline">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                         <button type="submit" class="btn-aprobar">Aceptar</button>
                                     </form>
                                     <form th:action="@{/admin/usuarios/{id}/denegar(id=${u.id})}" method="post" class="form-inline">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                         <button type="submit" class="btn-denegar">Denegar</button>
                                     </form>
                                 </div>
@@ -79,29 +105,69 @@
             </section>
 
             <section class="panel-card">
-                <h2>Clubes registrados</h2>
-                <div class="tabla-wrap" th:if="${clubes != null and !#lists.isEmpty(clubes)}">
+                <h2>Usuarios registrados</h2>
+                <div class="tabla-wrap" th:if="${usuarios != null and !#lists.isEmpty(usuarios)}">
                     <table>
                         <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>Usuario</th>
                             <th>Nombre</th>
+                            <th>Rol</th>
+                            <th>Club</th>
+                            <th>Acciones</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="c : ${clubes}">
-                            <td th:text="${c.id}"></td>
-                            <td th:text="${c.nombre}"></td>
+                        <tr th:each="u : ${usuarios}">
+                            <td th:text="${u.username}"></td>
+                            <td th:text="${u.nombre + ' ' + u.apellidos}"></td>
+                            <td><span class="badge" th:text="${u.rol}"></span></td>
+                            <td th:text="${u.club != null ? u.club.nombre : 'Sin club'}"></td>
+                            <td>
+                                <div class="celda-acciones">
+                                    <button type="button" class="btn-denegar"
+                                            th:attr="data-accion=@{/admin/usuarios/{id}/eliminar(id=${u.id})},
+                                            data-nombre=${u.nombre + ' ' + u.apellidos}"
+                                            onclick="abrirModal(this)">
+                                        Eliminar
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
-                <p class="vacio-msg" th:if="${clubes == null or #lists.isEmpty(clubes)}">
-                    Todavía no hay clubes creados.
+                <p class="vacio-msg" th:if="${usuarios == null or #lists.isEmpty(usuarios)}">
+                    No hay usuarios registrados.
                 </p>
             </section>
         </main>
     </div>
 </div>
+
+<div id="modal-eliminar" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-card">
+        <h3 id="modal-titulo">Eliminar usuario</h3>
+        <p id="modal-texto"></p>
+        <form id="form-eliminar" th:action="@{/admin/panel}" method="post" class="modal-acciones">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="button" class="btn-crear-cuenta" onclick="cerrarModal()">Cancelar</button>
+            <button type="submit" class="btn-denegar">Confirmar eliminación</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function abrirModal(boton) {
+        document.getElementById('form-eliminar').action = boton.dataset.accion;
+        document.getElementById('modal-texto').textContent =
+            'Se eliminará a ' + boton.dataset.nombre + '. Esta acción no se puede deshacer.';
+        document.getElementById('modal-eliminar').classList.add('abierto');
+    }
+
+    function cerrarModal() {
+        document.getElementById('modal-eliminar').classList.remove('abierto');
+    }
+</script>
 </body>
 </html>
