@@ -11,6 +11,11 @@ public class HolaController {
     @GetMapping("/hola")
     public String hola(Authentication auth, Model model) {
         boolean esEntrenador = false;
+        
+        if (auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
+            return "redirect:/admin/panel";
+        }
 
         if (auth != null) {
             for (var authority : auth.getAuthorities()) {
